@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Новелла</title>
+<link rel="stylesheet" href="style.css">
+<script async src="https://telegram.org/js/telegram-web-app.js" onload="Telegram.WebApp.ready();Telegram.WebApp.expand()"></script>
+</head>
+<body>
+<main id="stage">
+  <img id="bg" alt="">
+  <div id="left" class="slot"></div>
+  <div id="right" class="slot"></div>
+  <button id="mute">Звук: вкл</button>
+  <section id="box"><b id="name"></b><p id="text"></p><div id="choices"></div></section>
+  <div id="menu"><button id="continue">Продолжить</button><button id="new">Начать сначала</button><p id="error"></p></div>
+</main>
+<script src="ink-full.js"></script>
+<script src="player.js"></script>
+</body>
+</html>
