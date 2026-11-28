@@ -11,7 +11,6 @@
   font-weight: 700;
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
-
 @font-face {
   font-family: Dossier;
   src: url("fonts/cormorant-garamond-latin-700-normal.woff2") format("woff2");
@@ -19,7 +18,6 @@
   font-weight: 700;
   unicode-range: U+0000-00FF, U+2010-205F;
 }
-
 @font-face {
   font-family: Terminal;
   src: url("fonts/jetbrains-mono-cyrillic-400-normal.woff2") format("woff2");
@@ -27,7 +25,6 @@
   font-weight: 400;
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
-
 @font-face {
   font-family: Terminal;
   src: url("fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");
@@ -35,7 +32,6 @@
   font-weight: 400;
   unicode-range: U+0000-00FF, U+2010-205F;
 }
-
 @font-face {
   font-family: Reading;
   src: url("fonts/inter-cyrillic-400-normal.woff2") format("woff2");
@@ -43,7 +39,6 @@
   font-weight: 400;
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
-
 @font-face {
   font-family: Reading;
   src: url("fonts/inter-latin-400-normal.woff2") format("woff2");
@@ -74,12 +69,9 @@
   --ease-out: cubic-bezier(.2, .75, .25, 1);
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
-html,
-body {
+html, body {
   width: 100%;
   height: 100%;
   min-height: 100%;
@@ -146,11 +138,7 @@ button:focus-visible {
   box-shadow: 0 0 70px rgba(0, 0, 0, .45);
 }
 
-#world,
-#bg,
-#layers,
-#chars,
-#shade {
+#world, #bg, #layers, #chars, #shade {
   position: absolute;
   inset: 0;
 }
@@ -164,8 +152,7 @@ button:focus-visible {
   transform: scale(1.04);
 }
 
-#bg img,
-#layers img {
+#bg img, #layers img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -197,12 +184,7 @@ button:focus-visible {
   transition: opacity .3s ease;
 }
 
-#bg img.show,
-#layers img.show,
-.char.show,
-.char img.show {
-  opacity: 1;
-}
+#bg img.show, #layers img.show, .char.show, .char img.show { opacity: 1; }
 
 #shade {
   z-index: 2;
@@ -211,10 +193,7 @@ button:focus-visible {
   transition: opacity .6s ease;
   pointer-events: none;
 }
-
-#shade.on {
-  opacity: .55;
-}
+#shade.on { opacity: .55; }
 
 /* Тихая техническая сетка поверх сцены. Не мешает фону и персонажам. */
 #stage::after {
@@ -262,17 +241,9 @@ button:focus-visible {
   scrollbar-color: rgba(199, 164, 94, .55) transparent;
 }
 
-#panel::-webkit-scrollbar {
-  width: 5px;
-}
-
-#panel::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-#panel::-webkit-scrollbar-thumb {
-  background: rgba(199, 164, 94, .48);
-}
+#panel::-webkit-scrollbar { width: 5px; }
+#panel::-webkit-scrollbar-track { background: transparent; }
+#panel::-webkit-scrollbar-thumb { background: rgba(199, 164, 94, .48); }
 
 #name {
   display: inline-block;
@@ -284,10 +255,7 @@ button:focus-visible {
   letter-spacing: .035em;
   text-shadow: 0 1px 12px rgba(199, 164, 94, .12);
 }
-
-#name:empty {
-  display: none;
-}
+#name:empty { display: none; }
 
 #text {
   margin: 2px 0 8px;
@@ -297,9 +265,7 @@ button:focus-visible {
   overflow-wrap: anywhere;
 }
 
-#choices {
-  counter-reset: option;
-}
+#choices { counter-reset: option; }
 
 #choices button {
   position: relative;
@@ -333,13 +299,8 @@ button:focus-visible {
   box-shadow: inset 3px 0 0 var(--gold), 0 0 18px rgba(98, 220, 160, .07);
 }
 
-#choices button:active::before {
-  color: var(--ink-deep);
-}
-
-#choices button.plain::before {
-  content: none;
-}
+#choices button:active::before { color: var(--ink-deep); }
+#choices button.plain::before { content: none; }
 
 /* Кнопка звука — маленький системный переключатель, не главный акцент. */
 #mute {
@@ -357,11 +318,7 @@ button:focus-visible {
   text-transform: uppercase;
   backdrop-filter: blur(8px);
 }
-
-#mute:hover {
-  color: var(--signal);
-  border-color: var(--signal);
-}
+#mute:hover { color: var(--signal); border-color: var(--signal); }
 
 /* Стартовый экран — обложка секретного дела. */
 #menu {
@@ -443,7 +400,6 @@ button:focus-visible {
   color: var(--paper);
   letter-spacing: .015em;
 }
-
 #menu button:hover {
   background: var(--gold);
   color: var(--ink-deep);
@@ -498,113 +454,36 @@ button:focus-visible {
 }
 
 @keyframes toast {
-  0% {
-    opacity: 0;
-    transform: translateY(-9px);
-  }
-
-  10%,
-  84% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-  100% {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
+  0% { opacity: 0; transform: translateY(-9px); }
+  10%, 84% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-4px); }
 }
-
 @keyframes toast-glow {
-
-  0%,
-  45% {
-    box-shadow: 0 0 20px rgba(98, 220, 160, .28);
-  }
-
-  100% {
-    box-shadow: 0 8px 24px rgba(0, 0, 0, .25);
-  }
+  0%, 45% { box-shadow: 0 0 20px rgba(98, 220, 160, .28); }
+  100% { box-shadow: 0 8px 24px rgba(0, 0, 0, .25); }
 }
 
 /* Небольшие экраны и невысокие окна. */
 @media (max-width: 380px) {
-  #box {
-    left: 7px;
-    right: 7px;
-    bottom: calc(7px + env(safe-area-inset-bottom));
-    max-height: 65%;
-  }
-
-  #panel {
-    padding: 12px 12px 13px;
-  }
-
-  #name {
-    font-size: 21px;
-  }
-
-  #text {
-    font-size: 15px;
-  }
-
-  #choices button {
-    padding: 8px 10px;
-    font-size: 14px;
-  }
-
-  #menu {
-    padding: 28px 20px;
-  }
-
-  #menu::before {
-    inset: 12px;
-  }
+  #box { left: 7px; right: 7px; bottom: calc(7px + env(safe-area-inset-bottom)); max-height: 65%; }
+  #panel { padding: 12px 12px 13px; }
+  #name { font-size: 21px; }
+  #text { font-size: 15px; }
+  #choices button { padding: 8px 10px; font-size: 14px; }
+  #menu { padding: 28px 20px; }
+  #menu::before { inset: 12px; }
 }
-
 @media (max-height: 620px) {
-  #box {
-    min-height: 0;
-    max-height: 58%;
-  }
-
-  #panel {
-    padding-top: 10px;
-    padding-bottom: 10px;
-  }
-
-  #name {
-    margin-bottom: 4px;
-    font-size: 20px;
-  }
-
-  #text {
-    margin-bottom: 5px;
-    font-size: 14px;
-    line-height: 1.4;
-  }
-
-  #choices button {
-    margin-top: 5px;
-    padding-top: 7px;
-    padding-bottom: 7px;
-    font-size: 14px;
-  }
-
-  #menu {
-    gap: 9px;
-  }
-
-  #menu .sub {
-    margin-bottom: 12px;
-  }
+  #box { min-height: 0; max-height: 58%; }
+  #panel { padding-top: 10px; padding-bottom: 10px; }
+  #name { margin-bottom: 4px; font-size: 20px; }
+  #text { margin-bottom: 5px; font-size: 14px; line-height: 1.4; }
+  #choices button { margin-top: 5px; padding-top: 7px; padding-bottom: 7px; font-size: 14px; }
+  #menu { gap: 9px; }
+  #menu .sub { margin-bottom: 12px; }
 }
-
 @media (prefers-reduced-motion: reduce) {
-
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     scroll-behavior: auto !important;
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
@@ -612,6 +491,12 @@ button:focus-visible {
   }
 }
 
-[hidden] {
+
+/* Явное переключение меню и игрового интерфейса.
+   Не полагаемся на браузерное поведение атрибута hidden. */
+#box { display: none; }
+#stage.is-playing #box { display: flex; }
+#stage.is-playing #menu { display: none !important; }
+#menu[hidden], #new[hidden], #continue[hidden], #error[hidden], [hidden] {
   display: none !important;
 }

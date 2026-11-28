@@ -1,16 +1,15 @@
 'use strict';
 
-/* =========================================================
-   FOUL DOSSIER — игровой клиент
-   Сценарий хранится отдельно в story.ink.
-   ========================================================= */
+/*
+ * FOUL DOSSIER — упрощённый клиент.
+ * Сохраняет исходную схему Ink и исходные имена тегов.
+ */
 
-const SAVE = 'novel-save-v2'; // Увеличьте версию ключа, если меняется формат сохранения.
+const SAVE = 'novel-save-v2';
 const $ = id => document.getElementById(id);
 
 const music = new Audio();
 music.loop = true;
-music.preload = 'none';
 
 let story = null;
 let source = '';
@@ -18,33 +17,6 @@ let scene = null;
 let muted = false;
 
 const sounds = new Set();
-
-const store = {
-  get() {
-    try {
-      const raw = localStorage.getItem(SAVE);
-      return raw ? JSON.parse(raw) : null;
-    } catch (error) {
-      console.warn('Не удалось прочитать сохранение:', error);
-      return null;
-    }
-  },
-  set(value) {
-    try {
-      localStorage.setItem(SAVE, JSON.stringify(value));
-    } catch (error) {
-      console.warn('Не удалось записать сохранение:', error);
-      showError('Не удалось сохранить прогресс. Возможно, хранилище браузера недоступно.');
-    }
-  },
-  remove() {
-    try {
-      localStorage.removeItem(SAVE);
-    } catch (error) {
-      console.warn('Не удалось удалить сохранение:', error);
-    }
-  }
-};
 
 const emptyScene = () => ({
   bg: '',
@@ -62,29 +34,46 @@ const CAM = { left: 0, center: 50, right: 100 };
 
 const num = (value, table, fallback) => {
   if (value === undefined) return fallback;
-  const mapped = table[value];
-  if (mapped !== undefined) return mapped;
+  if (Object.prototype.hasOwnProperty.call(table, value)) return table[value];
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : fallback;
 };
 
-function showError(message) {
-  const error = $('error');
-  if (!error) return;
-  error.textContent = message;
-  error.hidden = false;
-}
+/* Сохранения */
+const store = {
+  get() {
+    try {
+      return JSON.parse(localStorage.getItem(SAVE) || 'null');
+    } catch (error) {
+      console.warn('Ошибка чтения сохранения:', error);
+      return null;
+    }
+  },
+  set(value) {
+    try {
+      localStorage.setItem(SAVE, JSON.stringify(value));
+    } catch (error) {
+      console.warn('Ошибка записи сохранения:', error);
+    }
+  },
+  clear() {
+    try {
+      localStorage.removeItem(SAVE);
+    } catch (error) {
+      console.warn('Ошибка удаления сохранения:', error);
+    }
+  }
+};
 
-function clearError() {
-  const error = $('error');
-  if (!error) return;
-  error.textContent = '';
-  error.hidden = true;
+function showError(message) {
+  const element = $('error');
+  element.textContent = message;
+  element.hidden = false;
 }
 
 function applyTag(tag) {
-  const [rawKey, ...rest] = String(tag).split(':');
-  const key = rawKey.trim();
+  const [keyRaw, ...rest] = String(tag).split(':');
+  const key = keyRaw.trim();
   const args = rest.join(':').trim().split(/\s+/);
   const [a, b, c] = args;
 
@@ -103,7 +92,7 @@ function applyTag(tag) {
 
     case 'layer':
       if (!a) break;
-      scene.layers = scene.layers.filter(name => name !== a);
+      scene.layers = scene.layers.filter(item => item !== a);
       if (b !== 'off') scene.layers.push(a);
       break;
 
@@ -141,32 +130,23 @@ function applyTag(tag) {
 function playSfx(name) {
   if (muted || !name) return;
 
-  const sound = new Audio(`assets/sfx/${name}.mp3`);
-  sound.preload = 'none';
-  sounds.add(sound);
+  const audio = new Audio(`assets/sfx/${name}.mp3`);
+  sounds.add(audio);
 
-  const cleanup = () => sounds.delete(sound);
-  sound.addEventListener('ended', cleanup, { once: true });
-  sound.addEventListener('error', cleanup, { once: true });
-
-  sound.play().catch(error => {
-    cleanup();
-    console.warn(`Не удалось воспроизвести звук "${name}":`, error);
-  });
+  const cleanup = () => sounds.delete(audio);
+  audio.addEventListener('ended', cleanup, { once: true });
+  audio.addEventListener('error', cleanup, { once: true });
+  audio.play().catch(cleanup);
 }
 
 function toast(message) {
-  const host = $('toasts');
-  if (!host || !message) return;
-
+  if (!message) return;
   const element = document.createElement('div');
   element.textContent = message;
-  host.append(element);
-
-  window.setTimeout(() => element.remove(), 3100);
+  $('toasts').append(element);
+  setTimeout(() => element.remove(), 3000);
 }
 
-/* Плавное появление и удаление визуальных элементов. */
 function reveal(element) {
   const show = () => {
     if (element.isConnected) element.classList.add('show');
@@ -182,7 +162,7 @@ function reveal(element) {
 function fadeOut(element) {
   element.classList.remove('show');
   element.dataset.gone = '1';
-  window.setTimeout(() => element.remove(), 650);
+  setTimeout(() => element.remove(), 600);
 }
 
 const alive = container =>
@@ -193,11 +173,9 @@ function image(src, key) {
   element.src = src;
   element.alt = '';
   element.dataset.key = key;
-  element.draggable = false;
   return element;
 }
 
-/* Синхронизирует фоновые изображения и дополнительные слои. */
 function syncImages(container, folder, names, extension) {
   for (const element of alive(container)) {
     if (!names.includes(element.dataset.key)) fadeOut(element);
@@ -205,7 +183,6 @@ function syncImages(container, folder, names, extension) {
 
   for (const name of names) {
     if (alive(container).some(element => element.dataset.key === name)) continue;
-
     const element = image(`assets/${folder}/${name}.${extension}`, name);
     container.append(element);
     reveal(element);
@@ -226,7 +203,6 @@ function syncChars() {
       element = document.createElement('div');
       element.className = 'char';
       element.dataset.key = name;
-      element.style.left = `${character.x}%`;
       container.append(element);
       reveal(element);
     }
@@ -236,7 +212,7 @@ function syncChars() {
     if (element.dataset.mood === character.mood) continue;
 
     element.dataset.mood = character.mood;
-    const previousImages = [...element.children];
+    const oldImages = [...element.children];
     const nextImage = image(
       `assets/char/${name}_${character.mood}.png`,
       character.mood
@@ -244,47 +220,38 @@ function syncChars() {
 
     element.append(nextImage);
     reveal(nextImage);
-
-    window.setTimeout(() => {
-      previousImages.forEach(oldImage => oldImage.remove());
-    }, 400);
+    setTimeout(() => oldImages.forEach(old => old.remove()), 350);
   }
 }
 
 function playMusic() {
-  if (!scene || !scene.music) {
+  if (!scene?.music) {
     music.pause();
     return;
   }
 
   const url = `assets/music/${scene.music}.mp3`;
-
-  if (music.getAttribute('src') !== url) {
-    music.src = url;
-  }
+  if (music.getAttribute('src') !== url) music.src = url;
 
   music.muted = muted;
-
   music.play().catch(error => {
-    // Браузер может запрещать autoplay до первого действия пользователя.
-    console.info('Воспроизведение музыки ожидает действия пользователя:', error);
+    console.info('Музыка не запущена браузером:', error);
   });
 }
 
-function updateMuteButton() {
-  const button = $('mute');
-  if (!button) return;
-
-  button.textContent = muted ? 'Звук: выкл' : 'Звук: вкл';
-  button.setAttribute('aria-pressed', String(muted));
-  button.setAttribute(
-    'aria-label',
-    muted ? 'Включить звук' : 'Выключить звук'
-  );
+function makeButton(label, action) {
+  const element = document.createElement('button');
+  element.type = 'button';
+  element.textContent = label;
+  element.addEventListener('click', event => {
+    event.stopPropagation();
+    action();
+  });
+  return element;
 }
 
 function render() {
-  if (!scene || !story) return;
+  if (!story || !scene) return;
 
   $('stage').style.setProperty('--cam', `${scene.cam}%`);
 
@@ -298,33 +265,22 @@ function render() {
   $('name').textContent = scene.name;
   $('text').textContent = scene.text;
 
-  const choices = story.currentChoices.map(choice =>
-    button(choice.text, () => {
+  const buttons = story.currentChoices.map(choice =>
+    makeButton(choice.text, () => {
       story.ChooseChoiceIndex(choice.index);
       advance();
     })
   );
 
-  $('choices').replaceChildren(...choices);
+  $('choices').replaceChildren(...buttons);
 
   if (!story.canContinue && story.currentChoices.length === 0) {
-    const restart = button('Повторить операцию', () => start(null));
+    const restart = makeButton('Повторить операцию', () => startNew());
     restart.className = 'plain';
     $('choices').append(restart);
   }
 
   playMusic();
-}
-
-function button(label, action) {
-  const element = document.createElement('button');
-  element.type = 'button';
-  element.textContent = label;
-  element.addEventListener('click', event => {
-    event.stopPropagation();
-    action();
-  });
-  return element;
 }
 
 function advance() {
@@ -335,7 +291,10 @@ function advance() {
 
     while (!line && story.canContinue) {
       line = story.Continue().trim();
-      story.currentTags.forEach(applyTag);
+
+      // InkJS возвращает теги именно для последнего Continue().
+      const tags = story.currentTags || [];
+      tags.forEach(applyTag);
     }
 
     if (line) {
@@ -345,68 +304,83 @@ function advance() {
     }
 
     render();
+
     store.set({
       state: story.state.ToJson(),
       scene
     });
+
+    // Диагностическая запись: помогает понять, что Ink реально выдал.
+    console.info('[Foul Dossier] advance', {
+      line,
+      canContinue: story.canContinue,
+      choices: story.currentChoices.length,
+      sceneText: scene.text,
+      music: scene.music
+    });
   } catch (error) {
-    console.error('Ошибка выполнения сценария:', error);
-    showError(`Ошибка сценария: ${error.message}`);
+    console.error('[Foul Dossier] Ошибка выполнения Ink:', error);
+    showError(`Ошибка выполнения сценария: ${error.message}`);
   }
 }
 
-function normalizeScene(savedScene) {
-  const fallback = emptyScene();
-  if (!savedScene || typeof savedScene !== 'object') return fallback;
-
-  return {
-    ...fallback,
-    ...savedScene,
-    layers: Array.isArray(savedScene.layers) ? savedScene.layers : [],
-    chars: savedScene.chars && typeof savedScene.chars === 'object'
-      ? savedScene.chars
-      : {},
-    fx: Array.isArray(savedScene.fx) ? savedScene.fx : [],
-    cam: Number.isFinite(Number(savedScene.cam)) ? Number(savedScene.cam) : 50
-  };
-}
-
-function start(save) {
-  clearError();
-
+function startNew() {
   try {
+    if (!window.inkjs?.Compiler) {
+      throw new Error('Не найден inkjs.Compiler. Проверьте подключение ink-full.js.');
+    }
+
     story = new inkjs.Compiler(source).Compile();
     scene = emptyScene();
 
-    for (const id of ['bg', 'layers', 'chars', 'toasts']) {
+    ['bg', 'layers', 'chars', 'toasts', 'choices'].forEach(id => {
       $(id).replaceChildren();
-    }
+    });
 
+    store.clear();
+
+    // Состояние игры переключается явно, а не только через HTML hidden.
+    $('stage').classList.add('is-playing');
     $('menu').hidden = true;
-    if (!save) store.remove();
-
-    if (save) {
-      try {
-        story.state.LoadJson(save.state);
-        scene = normalizeScene(save.scene);
-        render();
-        return;
-      } catch (error) {
-        console.warn('Сохранение несовместимо, начинаем заново:', error);
-        store.remove();
-        scene = emptyScene();
-      }
-    }
 
     advance();
   } catch (error) {
-    console.error('Не удалось запустить новеллу:', error);
+    console.error('[Foul Dossier] Не удалось начать игру:', error);
+    $('stage').classList.remove('is-playing');
     $('menu').hidden = false;
-    showError(`Не удалось запустить операцию: ${error.message}`);
+    showError(`Не удалось начать операцию: ${error.message}`);
   }
 }
 
-/* Клик по свободной области диалоговой панели продолжает сцену. */
+function continueGame(save) {
+  try {
+    if (!window.inkjs?.Compiler) {
+      throw new Error('Не найден inkjs.Compiler. Проверьте подключение ink-full.js.');
+    }
+
+    story = new inkjs.Compiler(source).Compile();
+    story.state.LoadJson(save.state);
+
+    scene = {
+      ...emptyScene(),
+      ...(save.scene || {}),
+      layers: Array.isArray(save.scene?.layers) ? save.scene.layers : [],
+      chars: save.scene?.chars || {},
+      fx: Array.isArray(save.scene?.fx) ? save.scene.fx : []
+    };
+
+    $('stage').classList.add('is-playing');
+    $('menu').hidden = true;
+    render();
+  } catch (error) {
+    console.warn('Не удалось восстановить сохранение. Начинаем заново.', error);
+    store.clear();
+    startNew();
+  }
+}
+
+/* Нажатие по свободной области панели продолжает текст.
+   Кнопки выбора не вызывают этот обработчик повторно. */
 $('box').addEventListener('click', () => {
   if (story?.canContinue) advance();
 });
@@ -417,34 +391,24 @@ $('mute').addEventListener('click', () => {
   sounds.forEach(sound => {
     sound.muted = muted;
   });
-  updateMuteButton();
+
+  $('mute').textContent = muted ? 'Звук: выкл' : 'Звук: вкл';
+  $('mute').setAttribute('aria-pressed', String(muted));
 });
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) {
-    music.pause();
-  } else if (scene) {
-    playMusic();
-  }
-});
-
-/* Клавиатурное управление: Enter / пробел продолжают реплику. */
-document.addEventListener('keydown', event => {
-  if (event.key !== 'Enter' && event.key !== ' ') return;
-  if (!story?.canContinue || $('menu').hidden === false) return;
-
-  const target = event.target;
-  if (target instanceof HTMLElement &&
-      (target.closest('button, a, input, textarea, select') ||
-       target.isContentEditable)) return;
-
-  event.preventDefault();
-  advance();
+  if (document.hidden) music.pause();
+  else if (scene) playMusic();
 });
 
 $('continue').hidden = true;
 $('new').hidden = true;
-updateMuteButton();
+$('error').hidden = true;
+
+if (window.Telegram?.WebApp) {
+  window.Telegram.WebApp.ready();
+  window.Telegram.WebApp.expand();
+}
 
 fetch('story.ink', { cache: 'no-cache' })
   .then(response => {
@@ -454,38 +418,29 @@ fetch('story.ink', { cache: 'no-cache' })
   .then(inkSource => {
     source = inkSource;
 
-    // Проверяем сценарий до показа кнопок запуска.
+    if (!window.inkjs?.Compiler) {
+      throw new Error('Библиотека inkjs не загрузилась. Проверьте файл ink-full.js.');
+    }
+
+    // Компилируем один раз при загрузке, чтобы ошибка появилась до запуска.
     new inkjs.Compiler(source).Compile();
 
-    const save = store.get();
+    const save = (() => {
+      try {
+        return JSON.parse(localStorage.getItem(SAVE) || 'null');
+      } catch {
+        return null;
+      }
+    })();
+
     $('new').hidden = false;
     $('continue').hidden = !save;
-    $('new').textContent = save
-      ? 'Начать операцию заново'
-      : 'Начать операцию';
+    $('new').textContent = save ? 'Начать операцию заново' : 'Начать операцию';
 
-    $('new').addEventListener('click', () => start(null));
-    $('continue').addEventListener('click', () => start(save));
+    $('new').addEventListener('click', startNew);
+    $('continue').addEventListener('click', () => continueGame(save));
   })
   .catch(error => {
-    console.error('Не удалось загрузить сценарий:', error);
-    showError(`Не удалось загрузить сценарий: ${error.message}`);
+    console.error('[Foul Dossier] Ошибка загрузки:', error);
+    showError(`Не удалось загрузить игру: ${error.message}`);
   });
-
-/* Telegram Web App подключён с defer, поэтому инициализируем после загрузки страницы. */
-function initTelegramWebApp() {
-  if (!window.Telegram?.WebApp) return;
-
-  try {
-    window.Telegram.WebApp.ready();
-    window.Telegram.WebApp.expand();
-  } catch (error) {
-    console.warn('Не удалось инициализировать Telegram Web App:', error);
-  }
-}
-
-if (document.readyState === 'complete') {
-  initTelegramWebApp();
-} else {
-  window.addEventListener('load', initTelegramWebApp, { once: true });
-}
