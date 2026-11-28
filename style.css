@@ -1,14 +1,492 @@
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#111;color:#fff;font:17px/1.4 system-ui,sans-serif}
-#stage{position:relative;height:100%;max-width:560px;margin:auto;overflow:hidden}
-#bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.slot{position:absolute;bottom:22%;width:60%;height:65%}
-.slot img{width:100%;height:100%;object-fit:contain;object-position:bottom}
-#left{left:-5%} #right{right:-5%}
-#box{position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));min-height:24%;max-height:60%;overflow:auto;padding:14px;border-radius:14px;background:rgba(10,10,20,.85)}
-#text{margin:4px 0}
-button{font:inherit;color:#fff;background:#3b4a7a;border:0;border-radius:10px;padding:10px 14px}
-#choices button{display:block;width:100%;margin-top:8px}
-#mute{position:absolute;top:8px;right:8px;font-size:13px}
-#menu{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;background:#111}
-#menu[hidden],#continue[hidden]{display:none}
+/* =========================================================
+   FOUL DOSSIER — визуальная тема поздравительной новеллы
+   Совместима с существующей разметкой: #stage, #world,
+   #menu, #box, #panel, #name, #text, #choices, #mute, #toasts.
+   ========================================================= */
+
+@font-face {
+  font-family: Dossier;
+  src: url("fonts/cormorant-garamond-cyrillic-700-normal.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 700;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: Dossier;
+  src: url("fonts/cormorant-garamond-latin-700-normal.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 700;
+  unicode-range: U+0000-00FF, U+2010-205F;
+}
+@font-face {
+  font-family: Terminal;
+  src: url("fonts/jetbrains-mono-cyrillic-400-normal.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 400;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: Terminal;
+  src: url("fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 400;
+  unicode-range: U+0000-00FF, U+2010-205F;
+}
+@font-face {
+  font-family: Reading;
+  src: url("fonts/inter-cyrillic-400-normal.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 400;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: Reading;
+  src: url("fonts/inter-latin-400-normal.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 400;
+  unicode-range: U+0000-00FF, U+2010-205F;
+}
+
+:root {
+  color-scheme: dark;
+  --ink: #071712;
+  --ink-deep: #04100c;
+  --panel: #0b211a;
+  --panel-raised: #102d24;
+  --emerald: #174536;
+  --emerald-light: #235b45;
+  --gold: #c7a45e;
+  --gold-bright: #e0c17e;
+  --signal: #62dca0;
+  --paper: #e9e7dc;
+  --muted: #9eafa4;
+  --line: rgba(199, 164, 94, .58);
+  --line-soft: rgba(199, 164, 94, .22);
+  --mono: Terminal, "Courier New", monospace;
+  --serif: Dossier, Georgia, serif;
+  --sans: Reading, Inter, system-ui, sans-serif;
+  --cut: polygon(13px 0, 100% 0, 100% calc(100% - 13px), calc(100% - 13px) 100%, 0 100%, 0 13px);
+  --ease-out: cubic-bezier(.2, .75, .25, 1);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--ink-deep);
+  color: var(--paper);
+  font: 16px/1.48 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button {
+  appearance: none;
+  min-height: 44px;
+  padding: 11px 15px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background:
+    linear-gradient(110deg, rgba(98, 220, 160, .045), transparent 55%),
+    var(--panel-raised);
+  color: var(--paper);
+  font: inherit;
+  line-height: 1.35;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    color .18s ease,
+    background-color .18s ease,
+    border-color .18s ease,
+    box-shadow .18s ease,
+    transform .18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:hover {
+  border-color: var(--gold-bright);
+  background-color: #194333;
+  box-shadow: inset 3px 0 0 var(--gold), 0 0 18px rgba(98, 220, 160, .08);
+}
+
+button:active {
+  transform: translateY(1px);
+  background: var(--gold);
+  color: var(--ink-deep);
+  box-shadow: 0 0 18px rgba(199, 164, 94, .18);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
+}
+
+#stage {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  max-width: 560px;
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--ink);
+  box-shadow: 0 0 70px rgba(0, 0, 0, .45);
+}
+
+#world, #bg, #layers, #chars, #shade {
+  position: absolute;
+  inset: 0;
+}
+
+#world {
+  transition: filter .6s ease, transform .6s ease;
+}
+
+#world.blur {
+  filter: blur(7px);
+  transform: scale(1.04);
+}
+
+#bg img, #layers img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--cam, 50%) 50%;
+  opacity: 0;
+  transition: opacity .55s ease, object-position 1.2s ease-in-out;
+}
+
+.char {
+  position: absolute;
+  bottom: 22%;
+  width: 60%;
+  height: 65%;
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity .4s ease, left .7s var(--ease-out);
+}
+
+.char img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom;
+  opacity: 0;
+  transition: opacity .3s ease;
+}
+
+#bg img.show, #layers img.show, .char.show, .char img.show { opacity: 1; }
+
+#shade {
+  z-index: 2;
+  background: rgba(0, 0, 0, .72);
+  opacity: 0;
+  transition: opacity .6s ease;
+  pointer-events: none;
+}
+#shade.on { opacity: .55; }
+
+/* Тихая техническая сетка поверх сцены. Не мешает фону и персонажам. */
+#stage::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  opacity: .13;
+  background:
+    linear-gradient(90deg, transparent 0 9%, rgba(220, 193, 126, .18) 9.1%, transparent 9.25% 90.75%, rgba(220, 193, 126, .18) 90.9%, transparent 91%),
+    repeating-linear-gradient(0deg, transparent 0 5px, rgba(98, 220, 160, .10) 5px 6px);
+  mix-blend-mode: screen;
+}
+
+/* Диалоговая панель: латунный внешний контур + глубокая внутренняя поверхность. */
+#box {
+  position: absolute;
+  z-index: 5;
+  left: 10px;
+  right: 10px;
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  display: flex;
+  min-height: 23%;
+  max-height: 61%;
+  padding: 1px;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--gold-bright), #8f713d 45%, var(--gold));
+  clip-path: var(--cut);
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, .35));
+}
+
+#panel {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: 15px 15px 16px;
+  background:
+    linear-gradient(135deg, rgba(98, 220, 160, .045), transparent 36%),
+    linear-gradient(0deg, rgba(4, 16, 12, .98), rgba(11, 33, 26, .97));
+  clip-path: var(--cut);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(199, 164, 94, .55) transparent;
+}
+
+#panel::-webkit-scrollbar { width: 5px; }
+#panel::-webkit-scrollbar-track { background: transparent; }
+#panel::-webkit-scrollbar-thumb { background: rgba(199, 164, 94, .48); }
+
+#name {
+  display: inline-block;
+  margin: 0 0 7px;
+  padding: 0 0 3px;
+  border-bottom: 1px solid var(--signal);
+  color: var(--gold-bright);
+  font: 700 23px/1.08 var(--serif);
+  letter-spacing: .035em;
+  text-shadow: 0 1px 12px rgba(199, 164, 94, .12);
+}
+#name:empty { display: none; }
+
+#text {
+  margin: 2px 0 8px;
+  color: var(--paper);
+  font: 400 16px/1.48 var(--sans);
+  letter-spacing: .002em;
+  overflow-wrap: anywhere;
+}
+
+#choices { counter-reset: option; }
+
+#choices button {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 9px 12px 10px 14px;
+  border-color: rgba(199, 164, 94, .8);
+  background:
+    linear-gradient(90deg, rgba(98, 220, 160, .075), transparent 70%),
+    rgba(17, 55, 42, .94);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+#choices button::before {
+  display: block;
+  margin-bottom: 2px;
+  counter-increment: option;
+  content: "ПРОТОКОЛ ВЫБОРА  /  " counter(option, decimal-leading-zero);
+  color: var(--signal);
+  font: 10px/1.4 var(--mono);
+  letter-spacing: .075em;
+}
+
+#choices button:hover {
+  border-color: var(--gold-bright);
+  background:
+    linear-gradient(90deg, rgba(98, 220, 160, .13), transparent 78%),
+    #194333;
+  box-shadow: inset 3px 0 0 var(--gold), 0 0 18px rgba(98, 220, 160, .07);
+}
+
+#choices button:active::before { color: var(--ink-deep); }
+#choices button.plain::before { content: none; }
+
+/* Кнопка звука — маленький системный переключатель, не главный акцент. */
+#mute {
+  position: absolute;
+  z-index: 8;
+  top: 10px;
+  right: 10px;
+  min-height: 32px;
+  padding: 6px 9px;
+  border: 1px solid rgba(199, 164, 94, .65);
+  background: rgba(4, 16, 12, .84);
+  color: var(--muted);
+  font: 10px/1.2 var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  backdrop-filter: blur(8px);
+}
+#mute:hover { color: var(--signal); border-color: var(--signal); }
+
+/* Стартовый экран — обложка секретного дела. */
+#menu {
+  position: absolute;
+  z-index: 10;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  padding: 34px 26px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 34%, rgba(28, 79, 59, .66), transparent 58%),
+    repeating-linear-gradient(0deg, transparent 0 4px, rgba(98, 220, 160, .025) 4px 5px),
+    linear-gradient(145deg, #0b241b, var(--ink-deep) 72%);
+  text-align: center;
+}
+
+#menu::before {
+  content: "";
+  position: absolute;
+  inset: 17px;
+  border: 1px solid rgba(199, 164, 94, .55);
+  outline: 1px solid rgba(199, 164, 94, .13);
+  outline-offset: 5px;
+  pointer-events: none;
+}
+
+#menu::after {
+  content: "FOUL ESTATE  •  PRIVATE ARCHIVE";
+  position: absolute;
+  right: 30px;
+  bottom: 31px;
+  left: 30px;
+  color: rgba(199, 164, 94, .48);
+  font: 9px/1.4 var(--mono);
+  letter-spacing: .18em;
+  pointer-events: none;
+}
+
+#menu small {
+  position: relative;
+  z-index: 1;
+  color: var(--signal);
+  font: 10px/1.5 var(--mono);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+#menu h1 {
+  position: relative;
+  z-index: 1;
+  margin: 3px 0 0;
+  color: var(--gold-bright);
+  font: 700 clamp(42px, 11vw, 58px)/.98 var(--serif);
+  letter-spacing: .015em;
+  text-shadow: 0 3px 22px rgba(199, 164, 94, .13);
+}
+
+#menu .sub {
+  position: relative;
+  z-index: 1;
+  margin: 0 0 24px;
+  color: var(--paper);
+  font: 10px/1.6 var(--mono);
+  letter-spacing: .23em;
+  text-transform: uppercase;
+}
+
+#menu button {
+  position: relative;
+  z-index: 1;
+  min-width: min(260px, 82%);
+  padding: 12px 22px;
+  border-color: var(--gold);
+  background: linear-gradient(110deg, rgba(199, 164, 94, .10), transparent 55%), #102e24;
+  color: var(--paper);
+  letter-spacing: .015em;
+}
+#menu button:hover {
+  background: var(--gold);
+  color: var(--ink-deep);
+  box-shadow: 0 0 26px rgba(199, 164, 94, .16);
+}
+
+#error {
+  position: relative;
+  z-index: 1;
+  max-width: 440px;
+  margin: 8px 0 0;
+  color: #f0a29a;
+  font: 12px/1.5 var(--mono);
+  overflow-wrap: anywhere;
+}
+
+/* Уведомления: короткие системные подтверждения. */
+#toasts {
+  position: absolute;
+  z-index: 9;
+  top: 58px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+#toasts div {
+  max-width: 100%;
+  padding: 9px 15px 10px;
+  border: 1px solid var(--signal);
+  background: rgba(4, 17, 12, .94);
+  color: var(--signal);
+  font: 12px/1.45 var(--mono);
+  text-align: center;
+  overflow-wrap: anywhere;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .25);
+  animation: toast 3s both, toast-glow .5s ease-out;
+}
+
+#toasts div::before {
+  content: "▸  ДАННЫЕ ПОЛУЧЕНЫ";
+  display: block;
+  margin-bottom: 2px;
+  color: var(--gold);
+  font-size: 9px;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+
+@keyframes toast {
+  0% { opacity: 0; transform: translateY(-9px); }
+  10%, 84% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-4px); }
+}
+@keyframes toast-glow {
+  0%, 45% { box-shadow: 0 0 20px rgba(98, 220, 160, .28); }
+  100% { box-shadow: 0 8px 24px rgba(0, 0, 0, .25); }
+}
+
+/* Небольшие экраны и невысокие окна. */
+@media (max-width: 380px) {
+  #box { left: 7px; right: 7px; bottom: calc(7px + env(safe-area-inset-bottom)); max-height: 65%; }
+  #panel { padding: 12px 12px 13px; }
+  #name { font-size: 21px; }
+  #text { font-size: 15px; }
+  #choices button { padding: 8px 10px; font-size: 14px; }
+  #menu { padding: 28px 20px; }
+  #menu::before { inset: 12px; }
+}
+@media (max-height: 620px) {
+  #box { min-height: 0; max-height: 58%; }
+  #panel { padding-top: 10px; padding-bottom: 10px; }
+  #name { margin-bottom: 4px; font-size: 20px; }
+  #text { margin-bottom: 5px; font-size: 14px; line-height: 1.4; }
+  #choices button { margin-top: 5px; padding-top: 7px; padding-bottom: 7px; font-size: 14px; }
+  #menu { gap: 9px; }
+  #menu .sub { margin-bottom: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
