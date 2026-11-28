@@ -171,7 +171,11 @@ function start(save) {
   advance();
 }
 
-$('box').onclick = () => { if (story.canContinue) advance(); };
+// тап в любом месте листает дальше; кнопки и меню исключены
+$('stage').onclick = e => {
+  if (e.target.closest('button, #menu')) return;
+  if (story?.canContinue) advance();
+};
 $('mute').onclick = () => { muted = !muted; music.muted = muted; sounds.forEach(s => s.muted = muted); $('mute').textContent = muted ? 'Звук: выкл' : 'Звук: вкл'; };
 document.addEventListener('visibilitychange', () => { if (document.hidden) music.pause(); else if (scene) playMusic(); });
 

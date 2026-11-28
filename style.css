@@ -105,7 +105,7 @@ button:active,button:focus-visible{border-image-source:url(ui/button-active.svg)
   .char{width:40%;height:92%;bottom:0}
   #box{left:24%;right:3%;max-height:72%}
   #toasts{left:auto;right:12px;width:min(340px,45%)}
-  #menu{background:linear-gradient(90deg,rgba(4,16,12,.9) 35%,rgba(4,16,12,.25)),url(ui/cover.jpg) center/cover,var(--ink)}
-  .dossier{width:min(380px,48%)}
+  .dossier nav{width:min(340px,100%)}
 }
 @media (orientation:landscape) and (max-height:500px){.title{padding:4px 0}#menu h1{font-size:38px}.dossier header,.dossier small{display:none}.dossier button,#continue:not([hidden])+#new{min-height:40px}}
+@media (orientation:landscape) and (min-height:561px){.dossier .crest{width:112px;margin-bottom:20px}}
