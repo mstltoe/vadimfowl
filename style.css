@@ -109,3 +109,6 @@ button:active,button:focus-visible{border-image-source:url(ui/button-active.svg)
 }
 @media (orientation:landscape) and (max-height:500px){.title{padding:4px 0}#menu h1{font-size:38px}.dossier header,.dossier small{display:none}.dossier button,#continue:not([hidden])+#new{min-height:40px}}
 @media (orientation:landscape) and (min-height:561px){.dossier .crest{width:112px;margin-bottom:20px}}
+/* герб команды: шире, чем высокий */
+.dossier .crest{width:min(270px,78%,36vh);height:auto;aspect-ratio:auto;margin-bottom:20px}
+@media (max-height:580px){.dossier .crest{display:none}}
