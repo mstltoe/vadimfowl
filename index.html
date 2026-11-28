@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Вадим Фаул</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=17">
 <script async src="https://telegram.org/js/telegram-web-app.js" onload="Telegram.WebApp.ready();Telegram.WebApp.expand();window.setupFullscreen&&setupFullscreen()"></script>
 </head>
 <body>
@@ -17,7 +17,14 @@
   <div id="shade"></div>
   <div id="toasts" aria-live="polite"></div>
   <button id="mute">Звук: вкл</button>
+  <div id="volume" hidden>
+    <input id="level" type="range" min="0" max="100" step="5" aria-label="Громкость">
+    <button id="off">Выключить</button>
+  </div>
   <section id="box"><div id="panel"><b id="name"></b><p id="text"></p><div id="choices"></div></div></section>
+  <div id="item" role="dialog" aria-modal="true" hidden>
+    <div class="card"><img id="item-image" alt=""><p id="item-text"></p><button id="item-button"></button></div>
+  </div>
   <div id="menu">
     <div class="dossier">
       <header>Архив Фаула · Операция № 3011</header>
@@ -33,6 +40,6 @@
   <button id="full" hidden></button>
 </main>
 <script src="ink-full.js"></script>
-<script src="player.js"></script>
+<script src="player.js?v=17"></script>
 </body>
 </html>

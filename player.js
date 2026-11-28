@@ -3,6 +3,8 @@ const SAVE = 'novel-save-v2';           // сменить после право�
 const $ = id => document.getElementById(id);
 const music = new Audio(); music.loop = true;
 let story, source, scene, muted = false;
+let volume = 1;               // меняется только на компьютере
+let desktop = false;
 const sounds = new Set();
 
 const store = {
@@ -36,6 +38,11 @@ function applyTag(tag) {
       break;
     case 'fx': scene.fx = a === 'none' ? [] : args; break;
     case 'music': scene.music = a === 'stop' ? '' : a; break;
+    case 'item': {                        // # item: файл ; подпись ; текст кнопки
+      const [file, text = '', action] = rest.join(':').split(';').map(s => s.trim());
+      scene.item = { file, text, action: action || 'Принять' };
+      break;
+    }
     case 'toast': toast(rest.join(':').trim()); break;   // уведомление, не сохраняется
     case 'sfx': playSfx(a); break;        // разовый звук, в сохранение не пишется
   }
@@ -44,6 +51,7 @@ function applyTag(tag) {
 function playSfx(name) {
   if (muted) return;
   const sound = new Audio(`assets/sfx/${name}.mp3`);
+  sound.volume = volume;
   sounds.add(sound);
   sound.onended = () => sounds.delete(sound);
   sound.play().catch(() => {});
@@ -112,6 +120,7 @@ function playMusic() {
   const url = `assets/music/${scene.music}.mp3`;
   if (music.getAttribute('src') !== url) music.src = url;
   music.muted = muted;
+  music.volume = volume;
   music.play().catch(() => {});
 }
 
@@ -134,8 +143,25 @@ function render() {
     again.className = 'plain';
     $('choices').append(again);
   }
+  showItem();
   playMusic();
 }
+
+function showItem() {
+  const item = scene.item;
+  $('item').hidden = !item;
+  if (!item) return;
+  $('item-image').src = `assets/item/${item.file}.png`;
+  $('item-text').textContent = item.text;
+  $('item-button').textContent = item.action;
+}
+
+$('item-button').onclick = e => {
+  e.stopPropagation();
+  scene.item = null;
+  $('item').hidden = true;
+  store.set({ state: story.state.ToJson(), scene });
+};
 
 function button(label, action) {
   const el = document.createElement('button');
@@ -164,6 +190,7 @@ function start(save) {
   scene = empty();
   for (const id of ['bg', 'layers', 'chars', 'toasts']) $(id).replaceChildren();
   $('menu').hidden = true;
+  $('item').hidden = true;
   if (save) {
     try { story.state.LoadJson(save.state); scene = save.scene; render(); return; }
     catch { return start(null); }
@@ -173,10 +200,19 @@ function start(save) {
 
 // тап в любом месте листает дальше; кнопки и меню исключены
 $('stage').onclick = e => {
-  if (e.target.closest('button, #menu')) return;
+  if (e.target.closest('button, #menu, #item, #volume')) return;
   if (story?.canContinue) advance();
 };
-$('mute').onclick = () => { muted = !muted; music.muted = muted; sounds.forEach(s => s.muted = muted); $('mute').textContent = muted ? 'Звук: выкл' : 'Звук: вкл'; };
+function updateSound() {
+  music.muted = muted;
+  music.volume = volume;
+  sounds.forEach(s => { s.muted = muted; s.volume = volume; });
+  const silent = muted || volume === 0;
+  $('mute').dataset.level = silent ? 'off' : volume <= .5 ? 'low' : 'high';
+  $('mute').textContent = desktop ? 'Звук' : muted ? 'Звук: выкл' : 'Звук: вкл';
+  $('level').value = Math.round(volume * 100);
+  $('off').textContent = silent ? 'Включить' : 'Выключить';
+}
 document.addEventListener('visibilitychange', () => { if (document.hidden) music.pause(); else if (scene) playMusic(); });
 
 $('continue').hidden = $('new').hidden = true;
@@ -196,13 +232,14 @@ fetch('story.ink', { cache: 'no-cache' })
 
 // Полный экран: только на компьютере. В Telegram через его API (Bot API 8.0+), в браузере стандартный.
 window.setupFullscreen = function () {
+  window.setupSoundReady && setupSound();          // платформа известна после загрузки скрипта Telegram
   const app = window.Telegram?.WebApp;
   const inTelegram = app && app.platform !== 'unknown';
   const button = $('full');
   if (['ios', 'android', 'android_x'].includes(app?.platform) || matchMedia('(pointer: coarse)').matches) { button.hidden = true; return; }
   const supported = inTelegram ? app.isVersionAtLeast('8.0') : document.fullscreenEnabled;
   const active = () => inTelegram ? app.isFullscreen : !!document.fullscreenElement;
-  const label = () => { button.textContent = active() ? 'Свернуть' : 'Во весь экран'; };
+  const label = () => { button.textContent = active() ? 'Свернуть' : 'Во весь экран'; button.dataset.on = active() ? '1' : ''; };
   button.hidden = !supported;
   if (!supported) return;
   button.onclick = () => {
@@ -215,3 +252,39 @@ window.setupFullscreen = function () {
 };
 // скрипт Telegram грузится асинхронно: если он не придёт, кнопка всё равно появится в обычном браузере
 setupFullscreen();
+
+// Звук. Телефон: кнопка вкл/выкл. Компьютер: панель с ползунком, открывается наведением или кликом.
+const SOUND = 'novel-sound';
+let closing;
+const openVolume = open => { clearTimeout(closing); $('volume').hidden = !open; $('mute').setAttribute('aria-expanded', open); };
+const leaveVolume = () => { clearTimeout(closing); closing = setTimeout(() => openVolume(false), 300); };
+const saveSound = () => { try { localStorage.setItem(SOUND, JSON.stringify({ volume, muted })); } catch {} };
+
+function setupSound() {
+  const platform = window.Telegram?.WebApp?.platform;
+  desktop = !['ios', 'android', 'android_x'].includes(platform) && matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (desktop) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SOUND));
+      if (saved) { volume = Math.min(1, Math.max(0, +saved.volume)); muted = !!saved.muted; }
+    } catch {}
+  } else openVolume(false);
+  for (const el of [$('mute'), $('volume')]) {
+    el.onpointerenter = e => { if (desktop && e.pointerType === 'mouse') openVolume(true); };
+    el.onpointerleave = e => { if (desktop && e.pointerType === 'mouse') leaveVolume(); };
+  }
+  $('mute').onclick = e => {
+    if (!desktop) { muted = !muted; updateSound(); return; }
+    // мышь уже открыла панель наведением: клик не должен её закрыть
+    openVolume(e.pointerType === 'mouse' ? true : $('volume').hidden);
+  };
+  $('level').oninput = () => { volume = $('level').value / 100; muted = false; updateSound(); saveSound(); };
+  $('off').onclick = () => {
+    if (muted || volume === 0) { muted = false; if (volume === 0) volume = .5; } else muted = true;
+    updateSound(); saveSound();
+  };
+  updateSound();
+}
+window.setupSoundReady = true;
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#mute, #volume')) openVolume(false); });
+setupSound();
