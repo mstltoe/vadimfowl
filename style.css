@@ -114,3 +114,13 @@ button:active,button:focus-visible{border-image-source:url(ui/button-active.svg)
 @media (max-height:580px){.dossier .crest{display:none}}
 /* большие экраны: окно реплики по центру и выше от края */
 @media (orientation:landscape),(min-width:700px){#box{left:0;right:0;margin-inline:auto;width:min(920px,90%);bottom:max(12px,6%)}}
+/* крупнее текст */
+#text{font-size:19px}
+#choices button{font-size:17px}
+#name{font-size:24px}
+#toasts div{font-size:17px}
+@media (max-height:700px){#text{font-size:18px}#choices button{font-size:16.5px}#name{font-size:22px}}
+/* телефон вертикально: отступы окна реплики от краёв */
+@media (orientation:portrait) and (max-width:699px){#box{left:14px;right:14px;bottom:calc(22px + env(safe-area-inset-bottom,0px))}}
+@media (orientation:portrait) and (max-width:699px) and (max-height:700px){#box{left:10px;right:10px;bottom:calc(14px + env(safe-area-inset-bottom,0px));max-height:70%;border-width:12px}}
+@media (orientation:portrait) and (min-width:700px){#text{font-size:25px}#choices button{font-size:22px}#name{font-size:30px}}
