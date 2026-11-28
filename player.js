@@ -1,446 +1,191 @@
 'use strict';
-
-/*
- * FOUL DOSSIER — упрощённый клиент.
- * Сохраняет исходную схему Ink и исходные имена тегов.
- */
-
-const SAVE = 'novel-save-v2';
+const SAVE = 'novel-save-v2';           // сменить после правок сценария, если старые сохранения ломаются
 const $ = id => document.getElementById(id);
-
-const music = new Audio();
-music.loop = true;
-
-let story = null;
-let source = '';
-let scene = null;
-let muted = false;
-
+const music = new Audio(); music.loop = true;
+let story, source, scene, muted = false;
 const sounds = new Set();
 
-const emptyScene = () => ({
-  bg: '',
-  cam: 50,
-  layers: [],
-  chars: {},
-  fx: [],
-  music: '',
-  name: '',
-  text: ''
-});
-
-const POS = { left: 25, center: 50, right: 75 };
-const CAM = { left: 0, center: 50, right: 100 };
-
-const num = (value, table, fallback) => {
-  if (value === undefined) return fallback;
-  if (Object.prototype.hasOwnProperty.call(table, value)) return table[value];
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : fallback;
-};
-
-/* Сохранения */
 const store = {
-  get() {
-    try {
-      return JSON.parse(localStorage.getItem(SAVE) || 'null');
-    } catch (error) {
-      console.warn('Ошибка чтения сохранения:', error);
-      return null;
-    }
-  },
-  set(value) {
-    try {
-      localStorage.setItem(SAVE, JSON.stringify(value));
-    } catch (error) {
-      console.warn('Ошибка записи сохранения:', error);
-    }
-  },
-  clear() {
-    try {
-      localStorage.removeItem(SAVE);
-    } catch (error) {
-      console.warn('Ошибка удаления сохранения:', error);
-    }
-  }
+  get() { try { return JSON.parse(localStorage.getItem(SAVE)); } catch { return null; } },
+  set(v) { try { localStorage.setItem(SAVE, JSON.stringify(v)); } catch {} }
 };
+const empty = () => ({ bg: '', cam: 50, layers: [], chars: {}, fx: [], music: '', name: '', text: '' });
 
-function showError(message) {
-  const element = $('error');
-  element.textContent = message;
-  element.hidden = false;
-}
+const POS = { left: 25, center: 50, right: 75 };   // центр персонажа, % ширины экрана
+const CAM = { left: 0, center: 50, right: 100 };
+const num = (v, table, def) => v === undefined ? def : table[v] ?? (Number.isFinite(+v) ? +v : def);
 
 function applyTag(tag) {
-  const [keyRaw, ...rest] = String(tag).split(':');
-  const key = keyRaw.trim();
+  const [key, ...rest] = tag.split(':');
   const args = rest.join(':').trim().split(/\s+/);
   const [a, b, c] = args;
-
-  switch (key) {
+  switch (key.trim()) {
     case 'bg':
-      if (scene.bg !== a) {
-        scene.bg = a || '';
-        scene.layers = [];
-        scene.cam = 50;
-      }
+      if (scene.bg !== a) { scene.bg = a; scene.layers = []; scene.cam = 50; }
       break;
-
-    case 'cam':
-      scene.cam = num(a, CAM, 50);
-      break;
-
+    case 'cam': scene.cam = num(a, CAM, 50); break;
     case 'layer':
-      if (!a) break;
-      scene.layers = scene.layers.filter(item => item !== a);
+      scene.layers = scene.layers.filter(n => n !== a);
       if (b !== 'off') scene.layers.push(a);
       break;
-
-    case 'char':
-      if (!a) break;
-      scene.chars[a] = {
-        mood: b || 'neutral',
-        x: num(c, POS, scene.chars[a]?.x ?? 50)
-      };
+    case 'char':                          // # char: имя эмоция [left|center|right|число]
+      scene.chars[a] = { mood: b, x: num(c, POS, scene.chars[a]?.x ?? 50) };
       break;
-
     case 'hide':
-      if (a === 'all') scene.chars = {};
-      else if (a) delete scene.chars[a];
+      if (a === 'all') scene.chars = {}; else delete scene.chars[a];
       break;
-
-    case 'fx':
-      scene.fx = a === 'none' ? [] : args.filter(Boolean);
-      break;
-
-    case 'music':
-      scene.music = a === 'stop' ? '' : (a || '');
-      break;
-
-    case 'toast':
-      toast(rest.join(':').trim());
-      break;
-
-    case 'sfx':
-      if (a) playSfx(a);
-      break;
+    case 'fx': scene.fx = a === 'none' ? [] : args; break;
+    case 'music': scene.music = a === 'stop' ? '' : a; break;
+    case 'toast': toast(rest.join(':').trim()); break;   // уведомление, не сохраняется
+    case 'sfx': playSfx(a); break;        // разовый звук, в сохранение не пишется
   }
 }
 
 function playSfx(name) {
-  if (muted || !name) return;
-
-  const audio = new Audio(`assets/sfx/${name}.mp3`);
-  sounds.add(audio);
-
-  const cleanup = () => sounds.delete(audio);
-  audio.addEventListener('ended', cleanup, { once: true });
-  audio.addEventListener('error', cleanup, { once: true });
-  audio.play().catch(cleanup);
+  if (muted) return;
+  const sound = new Audio(`assets/sfx/${name}.mp3`);
+  sounds.add(sound);
+  sound.onended = () => sounds.delete(sound);
+  sound.play().catch(() => {});
 }
 
 function toast(message) {
-  if (!message) return;
-  const element = document.createElement('div');
-  element.textContent = message;
-  $('toasts').append(element);
-  setTimeout(() => element.remove(), 3000);
+  const el = document.createElement('div');
+  el.textContent = message;
+  $('toasts').append(el);
+  setTimeout(() => el.remove(), 3000);
 }
 
-function reveal(element) {
-  const show = () => {
-    if (element.isConnected) element.classList.add('show');
-  };
-
-  if (typeof element.decode === 'function') {
-    element.decode().then(show).catch(show);
-  } else {
-    requestAnimationFrame(show);
-  }
+// плавное появление и удаление элементов
+function reveal(el) {
+  const go = () => { el.getBoundingClientRect(); el.classList.add('show'); };
+  el.decode ? el.decode().then(go, go) : go();
 }
-
-function fadeOut(element) {
-  element.classList.remove('show');
-  element.dataset.gone = '1';
-  setTimeout(() => element.remove(), 600);
+function fadeOut(el) {
+  el.classList.remove('show');
+  el.dataset.gone = '1';
+  setTimeout(() => el.remove(), 600);
 }
-
-const alive = container =>
-  [...container.children].filter(element => !element.dataset.gone);
+const alive = box => [...box.children].filter(el => !el.dataset.gone);
 
 function image(src, key) {
-  const element = new Image();
-  element.src = src;
-  element.alt = '';
-  element.dataset.key = key;
-  return element;
+  const img = new Image();
+  img.src = src; img.alt = ''; img.dataset.key = key;
+  return img;
 }
 
-function syncImages(container, folder, names, extension) {
-  for (const element of alive(container)) {
-    if (!names.includes(element.dataset.key)) fadeOut(element);
-  }
-
-  for (const name of names) {
-    if (alive(container).some(element => element.dataset.key === name)) continue;
-    const element = image(`assets/${folder}/${name}.${extension}`, name);
-    container.append(element);
-    reveal(element);
+// добавляет недостающие картинки и убирает лишние
+function syncImages(box, folder, names, ext) {
+  for (const el of alive(box)) if (!names.includes(el.dataset.key)) fadeOut(el);
+  for (const n of names) {
+    if (alive(box).some(el => el.dataset.key === n)) continue;
+    const img = image(`assets/${folder}/${n}.${ext}`, n);
+    box.append(img);
+    reveal(img);
   }
 }
 
 function syncChars() {
-  const container = $('chars');
-
-  for (const element of alive(container)) {
-    if (!scene.chars[element.dataset.key]) fadeOut(element);
-  }
-
-  for (const [name, character] of Object.entries(scene.chars)) {
-    let element = alive(container).find(item => item.dataset.key === name);
-
-    if (!element) {
-      element = document.createElement('div');
-      element.className = 'char';
-      element.dataset.key = name;
-      container.append(element);
-      reveal(element);
+  const box = $('chars');
+  for (const el of alive(box)) if (!scene.chars[el.dataset.key]) fadeOut(el);
+  for (const [name, ch] of Object.entries(scene.chars)) {
+    let el = alive(box).find(e => e.dataset.key === name);
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'char'; el.dataset.key = name; el.style.left = ch.x + '%';
+      box.append(el);
+      reveal(el);
     }
-
-    element.style.left = `${character.x}%`;
-
-    if (element.dataset.mood === character.mood) continue;
-
-    element.dataset.mood = character.mood;
-    const oldImages = [...element.children];
-    const nextImage = image(
-      `assets/char/${name}_${character.mood}.png`,
-      character.mood
-    );
-
-    element.append(nextImage);
-    reveal(nextImage);
-    setTimeout(() => oldImages.forEach(old => old.remove()), 350);
+    el.style.left = ch.x + '%';
+    if (el.dataset.mood === ch.mood) continue;
+    el.dataset.mood = ch.mood;
+    const old = [...el.children];
+    const img = image(`assets/char/${name}_${ch.mood}.png`, ch.mood);
+    el.append(img);
+    reveal(img);
+    setTimeout(() => old.forEach(o => o.remove()), 350);
   }
 }
 
 function playMusic() {
-  if (!scene?.music) {
-    music.pause();
-    return;
-  }
-
+  if (!scene.music) { music.pause(); return; }
   const url = `assets/music/${scene.music}.mp3`;
   if (music.getAttribute('src') !== url) music.src = url;
-
   music.muted = muted;
-  music.play().catch(error => {
-    console.info('Музыка не запущена браузером:', error);
-  });
-}
-
-function makeButton(label, action) {
-  const element = document.createElement('button');
-  element.type = 'button';
-  element.textContent = label;
-  element.addEventListener('click', event => {
-    event.stopPropagation();
-    action();
-  });
-  return element;
+  music.play().catch(() => {});
 }
 
 function render() {
-  if (!story || !scene) return;
-
-  $('stage').style.setProperty('--cam', `${scene.cam}%`);
-
+  $('stage').style.setProperty('--cam', scene.cam + '%');
   syncImages($('bg'), 'bg', scene.bg ? [scene.bg] : [], 'jpg');
   syncImages($('layers'), 'layer', scene.layers, 'png');
   syncChars();
-
   $('world').classList.toggle('blur', scene.fx.includes('blur'));
   $('shade').classList.toggle('on', scene.fx.includes('dark'));
-
   $('name').textContent = scene.name;
   $('text').textContent = scene.text;
-
-  const buttons = story.currentChoices.map(choice =>
-    makeButton(choice.text, () => {
-      story.ChooseChoiceIndex(choice.index);
-      advance();
-    })
-  );
-
-  $('choices').replaceChildren(...buttons);
-
-  if (!story.canContinue && story.currentChoices.length === 0) {
-    const restart = makeButton('Повторить операцию', () => startNew());
-    restart.className = 'plain';
-    $('choices').append(restart);
+  $('choices').replaceChildren(...story.currentChoices.map(choice => button(choice.text, () => {
+    story.ChooseChoiceIndex(choice.index);
+    advance();
+  })));
+  if (!story.canContinue && !story.currentChoices.length)
+    {
+    const again = button('Повторить операцию', () => start(null));
+    again.className = 'plain';
+    $('choices').append(again);
   }
-
   playMusic();
 }
 
+function button(label, action) {
+  const el = document.createElement('button');
+  el.textContent = label;
+  el.onclick = e => { e.stopPropagation(); action(); };
+  return el;
+}
+
 function advance() {
-  if (!story || !scene) return;
-
-  try {
-    let line = '';
-
-    while (!line && story.canContinue) {
-      line = story.Continue().trim();
-
-      // InkJS возвращает теги именно для последнего Continue().
-      const tags = story.currentTags || [];
-      tags.forEach(applyTag);
-    }
-
-    if (line) {
-      const match = line.match(/^([^:]{1,24}):\s+(.*)$/);
-      scene.name = match ? match[1] : '';
-      scene.text = match ? match[2] : line;
-    }
-
-    render();
-
-    store.set({
-      state: story.state.ToJson(),
-      scene
-    });
-
-    // Диагностическая запись: помогает понять, что Ink реально выдал.
-    console.info('[Foul Dossier] advance', {
-      line,
-      canContinue: story.canContinue,
-      choices: story.currentChoices.length,
-      sceneText: scene.text,
-      music: scene.music
-    });
-  } catch (error) {
-    console.error('[Foul Dossier] Ошибка выполнения Ink:', error);
-    showError(`Ошибка выполнения сценария: ${error.message}`);
+  let line = '';
+  while (!line && story.canContinue) {
+    line = story.Continue().trim();
+    story.currentTags.forEach(applyTag);
   }
-}
-
-function startNew() {
-  try {
-    if (!window.inkjs?.Compiler) {
-      throw new Error('Не найден inkjs.Compiler. Проверьте подключение ink-full.js.');
-    }
-
-    story = new inkjs.Compiler(source).Compile();
-    scene = emptyScene();
-
-    ['bg', 'layers', 'chars', 'toasts', 'choices'].forEach(id => {
-      $(id).replaceChildren();
-    });
-
-    store.clear();
-
-    // Состояние игры переключается явно, а не только через HTML hidden.
-    $('stage').classList.add('is-playing');
-    $('menu').hidden = true;
-
-    advance();
-  } catch (error) {
-    console.error('[Foul Dossier] Не удалось начать игру:', error);
-    $('stage').classList.remove('is-playing');
-    $('menu').hidden = false;
-    showError(`Не удалось начать операцию: ${error.message}`);
+  if (line) {
+    const m = line.match(/^([^:]{1,24}):\s+(.*)$/);   // «Имя: реплика»
+    scene.name = m ? m[1] : '';
+    scene.text = m ? m[2] : line;
   }
+  render();
+  store.set({ state: story.state.ToJson(), scene });
 }
 
-function continueGame(save) {
-  try {
-    if (!window.inkjs?.Compiler) {
-      throw new Error('Не найден inkjs.Compiler. Проверьте подключение ink-full.js.');
-    }
-
-    story = new inkjs.Compiler(source).Compile();
-    story.state.LoadJson(save.state);
-
-    scene = {
-      ...emptyScene(),
-      ...(save.scene || {}),
-      layers: Array.isArray(save.scene?.layers) ? save.scene.layers : [],
-      chars: save.scene?.chars || {},
-      fx: Array.isArray(save.scene?.fx) ? save.scene.fx : []
-    };
-
-    $('stage').classList.add('is-playing');
-    $('menu').hidden = true;
-    render();
-  } catch (error) {
-    console.warn('Не удалось восстановить сохранение. Начинаем заново.', error);
-    store.clear();
-    startNew();
+function start(save) {
+  story = new inkjs.Compiler(source).Compile();
+  scene = empty();
+  for (const id of ['bg', 'layers', 'chars', 'toasts']) $(id).replaceChildren();
+  $('menu').hidden = true;
+  if (save) {
+    try { story.state.LoadJson(save.state); scene = save.scene; render(); return; }
+    catch { return start(null); }
   }
+  advance();
 }
 
-/* Нажатие по свободной области панели продолжает текст.
-   Кнопки выбора не вызывают этот обработчик повторно. */
-$('box').addEventListener('click', () => {
-  if (story?.canContinue) advance();
-});
+$('box').onclick = () => { if (story.canContinue) advance(); };
+$('mute').onclick = () => { muted = !muted; music.muted = muted; sounds.forEach(s => s.muted = muted); $('mute').textContent = muted ? 'Звук: выкл' : 'Звук: вкл'; };
+document.addEventListener('visibilitychange', () => { if (document.hidden) music.pause(); else if (scene) playMusic(); });
 
-$('mute').addEventListener('click', () => {
-  muted = !muted;
-  music.muted = muted;
-  sounds.forEach(sound => {
-    sound.muted = muted;
-  });
-
-  $('mute').textContent = muted ? 'Звук: выкл' : 'Звук: вкл';
-  $('mute').setAttribute('aria-pressed', String(muted));
-});
-
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) music.pause();
-  else if (scene) playMusic();
-});
-
-$('continue').hidden = true;
-$('new').hidden = true;
-$('error').hidden = true;
-
-if (window.Telegram?.WebApp) {
-  window.Telegram.WebApp.ready();
-  window.Telegram.WebApp.expand();
-}
-
+$('continue').hidden = $('new').hidden = true;
 fetch('story.ink', { cache: 'no-cache' })
-  .then(response => {
-    if (!response.ok) throw new Error(`story.ink: HTTP ${response.status}`);
-    return response.text();
-  })
-  .then(inkSource => {
-    source = inkSource;
-
-    if (!window.inkjs?.Compiler) {
-      throw new Error('Библиотека inkjs не загрузилась. Проверьте файл ink-full.js.');
-    }
-
-    // Компилируем один раз при загрузке, чтобы ошибка появилась до запуска.
-    new inkjs.Compiler(source).Compile();
-
-    const save = (() => {
-      try {
-        return JSON.parse(localStorage.getItem(SAVE) || 'null');
-      } catch {
-        return null;
-      }
-    })();
-
+  .then(r => { if (!r.ok) throw new Error('story.ink: ' + r.status); return r.text(); })
+  .then(text => {
+    source = text;
+    new inkjs.Compiler(source).Compile();            // ошибки сценария видны сразу
+    const save = store.get();
     $('new').hidden = false;
     $('continue').hidden = !save;
     $('new').textContent = save ? 'Начать операцию заново' : 'Начать операцию';
-
-    $('new').addEventListener('click', startNew);
-    $('continue').addEventListener('click', () => continueGame(save));
+    $('new').onclick = () => start(null);
+    $('continue').onclick = () => start(save);
   })
-  .catch(error => {
-    console.error('[Foul Dossier] Ошибка загрузки:', error);
-    showError(`Не удалось загрузить игру: ${error.message}`);
-  });
+  .catch(e => { $('error').textContent = 'Не удалось загрузить: ' + e.message; });
