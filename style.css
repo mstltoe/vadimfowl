@@ -71,7 +71,7 @@ button:active,button:focus-visible{border-image-source:url(ui/button-active.svg)
 #mute{min-height:44px}
 
 /* стартовый экран: служебная строка, название, действия */
-#menu{display:block;overflow:auto;padding:10px;background:linear-gradient(rgba(4,16,12,.45),rgba(4,16,12,.35) 45%,rgba(4,16,12,.85)),url(ui/texture.svg) center top/480px,url(ui/cover.jpg) center/cover,radial-gradient(circle at 50% 38%,#11473a,var(--ink) 75%)}
+#menu{display:block;overflow:auto;padding:10px;background:linear-gradient(rgba(4,16,12,.45),rgba(4,16,12,.35) 45%,rgba(4,16,12,.85)),url(ui/texture.svg) center top/128px,url(ui/cover.jpg) center/cover,radial-gradient(circle at 50% 38%,#11473a,var(--ink) 75%)}
 .dossier{min-height:100%;display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 8px 12px;border:20px solid transparent;border-image:url(ui/frame.svg) 26 / 20px}
 .dossier header{font:11px/1.5 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:rgba(236,230,214,.65)}
 .title{margin:auto 0;padding:16px 0;display:flex;flex-direction:column;align-items:center}
