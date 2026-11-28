@@ -193,3 +193,25 @@ fetch('story.ink', { cache: 'no-cache' })
     $('continue').onclick = () => start(save);
   })
   .catch(e => { $('error').textContent = 'Не удалось загрузить: ' + e.message; });
+
+// Полный экран: только на компьютере. В Telegram через его API (Bot API 8.0+), в браузере стандартный.
+window.setupFullscreen = function () {
+  const app = window.Telegram?.WebApp;
+  const inTelegram = app && app.platform !== 'unknown';
+  const button = $('full');
+  if (['ios', 'android', 'android_x'].includes(app?.platform) || matchMedia('(pointer: coarse)').matches) { button.hidden = true; return; }
+  const supported = inTelegram ? app.isVersionAtLeast('8.0') : document.fullscreenEnabled;
+  const active = () => inTelegram ? app.isFullscreen : !!document.fullscreenElement;
+  const label = () => { button.textContent = active() ? 'Свернуть' : 'Во весь экран'; };
+  button.hidden = !supported;
+  if (!supported) return;
+  button.onclick = () => {
+    if (inTelegram) active() ? app.exitFullscreen() : app.requestFullscreen();
+    else (active() ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
+  };
+  if (inTelegram) app.onEvent('fullscreenChanged', label);
+  else document.addEventListener('fullscreenchange', label);
+  label();
+};
+// скрипт Telegram грузится асинхронно: если он не придёт, кнопка всё равно появится в обычном браузере
+setupFullscreen();
