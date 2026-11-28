@@ -1036,24 +1036,15 @@ button:focus-visible {
   color: #fff3cc;
   border-image-source: url(ui/button-active.svg)
 }
-
 /* размеры меню от высоты окна (горизонтальные экраны) */
-@media (orientation:landscape) and (min-height:581px) {
-  #menu .title {
-    padding: 8px 0
-  }
-
-  #menu .title .crest {
-    width: auto;
-    height: clamp(150px, 27.5vh, 300px);
-    max-width: 78%
-  }
-
-  #menu .title h1 {
-    font-size: clamp(44px, 7.4vh, 72px)
-  }
-
-  #menu .title .sub {
-    font-size: clamp(12px, 1.65vh, 16px)
-  }
+@media (orientation:landscape) and (min-height:581px){
+  #menu .title{padding:8px 0}
+  #menu .title .crest{width:auto;height:clamp(150px,27.5vh,300px);max-width:78%}
+  #menu .title h1{font-size:clamp(44px,7.4vh,72px)}
+  #menu .title .sub{font-size:clamp(12px,1.65vh,16px)}
 }
+
+/* гриф секретности под служебной строкой */
+.dossier>small{margin-top:10px}
+/* узкое окно на ПК: служебная строка ниже кнопки полного экрана */
+@media (max-width:699px){#stage:has(#full:not([hidden])) .dossier header{margin-top:46px}}
