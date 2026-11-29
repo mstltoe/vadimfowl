@@ -30,9 +30,11 @@ function applyTag(tag) {
       scene.layers = scene.layers.filter(n => n !== a);
       if (b !== 'off') scene.layers.push(a);
       break;
-    case 'char':                          // # char: имя эмоция [left|center|right|число]
-      scene.chars[a] = { mood: b, x: num(c, POS, scene.chars[a]?.x ?? 50) };
+    case 'char': {                        // # char: имя эмоция [left|center|right|число] [once]
+      const pos = c === 'once' ? undefined : c;
+      scene.chars[a] = { mood: b, x: num(pos, POS, scene.chars[a]?.x ?? 50), once: args.slice(2).includes('once') };
       break;
+    }
     case 'hide':
       if (a === 'all') scene.chars = {}; else delete scene.chars[a];
       break;
@@ -172,6 +174,8 @@ function button(label, action) {
 
 function advance() {
   let line = '';
+  // персонажи с once уходят, когда игрок листает дальше
+  for (const [name, ch] of Object.entries(scene.chars)) if (ch.once) delete scene.chars[name];
   while (!line && story.canContinue) {
     line = story.Continue().trim();
     story.currentTags.forEach(applyTag);

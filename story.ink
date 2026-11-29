@@ -35,7 +35,7 @@ VAR Ending = 0
 Наконец взломщик добрался до хранилища изумрудов.
 
 // Вадим (усмешка)
-# char: zvonok-nastya neutral left
+# char: zvonok-nastya neutral left once
 Вадим: Ну давай. Там же большая зелёная кнопка.
 
 Хакер нажал.
