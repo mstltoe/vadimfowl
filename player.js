@@ -91,7 +91,10 @@ function syncImages(box, folder, names, ext) {
     if (alive(box).some(el => el.dataset.key === n)) continue;
     const img = image(`assets/${folder}/${n}.${ext}`, n);
     box.append(img);
-    reveal(img);
+    if (folder === 'bg') {            // фон: сначала jpg, если его нет, то png
+      img.onload = () => reveal(img);
+      img.onerror = () => { img.onerror = null; img.src = `assets/bg/${n}.png`; };
+    } else reveal(img);
   }
 }
 
