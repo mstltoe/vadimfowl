@@ -77,7 +77,7 @@ function reveal(el) {
 function fadeOut(el) {
   el.classList.remove('show');
   el.dataset.gone = '1';
-  setTimeout(() => el.remove(), 600);
+  setTimeout(() => el.remove(), 1000);
 }
 const alive = box => [...box.children].filter(el => !el.dataset.gone);
 
@@ -87,7 +87,7 @@ function image(src, key) {
   return img;
 }
 
-// Картинку нет на сервере: пробуем запасные адреса по очереди, а если не нашлась ни одна —
+// Картинки нет на сервере: пробуем запасные адреса по очереди, а если не нашлась ни одна —
 // убираем её, чтобы не было значка битой картинки. В консоли остаётся, какой файл искали.
 function withFallback(img, urls) {
   let i = 0;
@@ -162,17 +162,49 @@ function syncChars() {
     img.onload = () => reveal(img);
     withFallback(img, file === file.toLowerCase() ? [dir + file] : [dir + file, dir + file.toLowerCase()]);
     el.append(img);
-    setTimeout(() => old.forEach(o => o.remove()), 350);
+    // старая эмоция растворяется, пока проявляется новая
+    old.forEach(o => o.classList.add('leaving'));
+    setTimeout(() => old.forEach(o => o.remove()), 750);
   }
 }
 
+// Плавная смена музыки: старый трек затихает, новый нарастает. gain — доля от выбранной громкости.
+// iPhone не даёт странице менять громкость, там трек переключается сразу.
+const canFade = (() => { const a = new Audio(); a.volume = .5; return a.volume === .5; })();
+let gain = 1, fadeTimer, wanted = null;
+const applyVolume = () => { music.volume = Math.min(1, Math.max(0, volume * gain)); };
+
+function fade(to, ms, done) {
+  clearInterval(fadeTimer);
+  const from = gain, began = Date.now();
+  fadeTimer = setInterval(() => {
+    const k = Math.min(1, (Date.now() - began) / ms);
+    gain = from + (to - from) * k;
+    applyVolume();
+    if (k === 1) { clearInterval(fadeTimer); done?.(); }
+  }, 30);
+}
+
+function stopMusic() { clearInterval(fadeTimer); wanted = null; music.pause(); }
+
 function playMusic() {
-  if (!scene.music) { music.pause(); return; }
-  const url = `assets/music/${scene.music}.mp3`;
-  if (music.getAttribute('src') !== url) music.src = url;
+  const url = scene.music ? `assets/music/${scene.music}.mp3` : '';
+  const current = music.getAttribute('src');
   music.muted = muted;
-  music.volume = volume;
-  music.play().catch(() => {});
+  if (!canFade) {
+    if (!url) { music.pause(); return; }
+    if (current !== url) music.src = url;
+    music.play().catch(() => {});
+    return;
+  }
+  if (url === wanted && (!url || !music.paused)) return;      // уже играет или уже переключаемся
+  wanted = url;
+  if (!url) { fade(0, 900, () => music.pause()); return; }
+  const rise = () => { music.play().catch(() => {}); fade(1, 1200); };
+  const swap = () => { music.src = url; gain = 0; applyVolume(); rise(); };
+  if (current === url) { if (music.paused) { gain = 0; applyVolume(); } rise(); }
+  else if (!current || music.paused) swap();
+  else fade(0, 900, swap);
 }
 
 function render() {
@@ -259,6 +291,8 @@ function start(save) {
   for (const id of ['bg', 'layers', 'chars', 'toasts']) $(id).replaceChildren();
   $('menu').hidden = true;
   $('item').hidden = true;
+  playing.set(true);
+  document.activeElement?.blur();
   if (save) {
     try { story.state.LoadJson(save.state); scene = save.scene; render(); return; }
     catch { return start(null); }
@@ -273,7 +307,7 @@ $('stage').onclick = e => {
 };
 function updateSound() {
   music.muted = muted;
-  music.volume = volume;
+  applyVolume();
   sounds.forEach(s => { s.muted = muted; s.volume = volume; });
   const silent = muted || volume === 0;
   $('mute').dataset.level = silent ? 'off' : volume <= .5 ? 'low' : 'high';
@@ -281,7 +315,46 @@ function updateSound() {
   $('level').value = Math.round(volume * 100);
   $('off').textContent = silent ? 'Включить' : 'Выключить';
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) music.pause(); else if (scene) playMusic(); });
+const inGame = () => $('menu').hidden;
+document.addEventListener('visibilitychange', () => { if (document.hidden) music.pause(); else if (scene && inGame()) playMusic(); });
+// после перезагрузки браузер не включает звук сам: запускаем музыку по первому касанию или клавише
+for (const type of ['pointerup', 'keydown'])
+  document.addEventListener(type, () => { if (scene && inGame() && scene.music && music.paused) playMusic(); });
+
+// «идёт игра» живёт до закрытия вкладки: F5 продолжает историю, новый запуск открывает меню
+const PLAYING = 'novel-playing';
+const playing = {
+  get() { try { return sessionStorage.getItem(PLAYING) === '1'; } catch { return false; } },
+  set(on) { try { on ? sessionStorage.setItem(PLAYING, '1') : sessionStorage.removeItem(PLAYING); } catch {} }
+};
+
+function showMenu() {
+  const save = store.get();
+  $('continue').hidden = !save;
+  $('new').hidden = false;
+  $('new').textContent = save ? 'Начать операцию заново' : 'Начать операцию';
+  $('menu').hidden = false;
+}
+
+$('home').onclick = () => {
+  playing.set(false);
+  stopMusic();
+  sounds.forEach(s => s.pause());
+  sounds.clear();
+  openVolume(false);
+  showMenu();
+};
+
+// 6. пробел листает историю
+// после клика мышью или тапа кнопка не должна держать фокус, иначе пробел достаётся ей
+document.addEventListener('click', e => { if (e.detail) e.target.closest('button')?.blur(); }, true);
+document.addEventListener('keydown', e => {
+  if (e.code !== 'Space' || !story || !inGame()) return;
+  // кнопку, выбранную клавишей Tab, и ползунок не перехватываем
+  if (e.target.matches('button:focus-visible, input')) return;
+  e.preventDefault();
+  if (!e.repeat && $('item').hidden && story.canContinue) advance();
+});
 
 $('continue').hidden = $('new').hidden = true;
 fetch('story.ink', { cache: 'no-cache' })
@@ -289,12 +362,10 @@ fetch('story.ink', { cache: 'no-cache' })
   .then(text => {
     source = text;
     new inkjs.Compiler(source).Compile();            // ошибки сценария видны сразу
-    const save = store.get();
-    $('new').hidden = false;
-    $('continue').hidden = !save;
-    $('new').textContent = save ? 'Начать операцию заново' : 'Начать операцию';
     $('new').onclick = () => start(null);
-    $('continue').onclick = () => start(save);
+    $('continue').onclick = () => start(store.get());
+    showMenu();
+    if (playing.get() && store.get()) start(store.get());
   })
   .catch(e => { $('error').textContent = 'Не удалось загрузить: ' + e.message; });
 
