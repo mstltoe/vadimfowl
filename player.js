@@ -15,6 +15,9 @@ const empty = () => ({ bg: '', cam: 50, layers: [], chars: {}, fx: [], music: ''
 
 const POS = { left: 25, center: 50, right: 75 };   // центр персонажа, % ширины экрана
 const CAM = { left: 0, center: 50, right: 100 };
+// место по умолчанию: имена с этих начал справа, остальные слева
+const RIGHT_SIDE = ['yokaj', 'primdominus', 'vadim'];
+const homeOf = name => RIGHT_SIDE.some(start => name.startsWith(start)) ? POS.right : POS.left;
 const num = (v, table, def) => v === undefined ? def : table[v] ?? (Number.isFinite(+v) ? +v : def);
 
 function applyTag(tag) {
@@ -32,7 +35,7 @@ function applyTag(tag) {
       break;
     case 'char': {                        // # char: имя эмоция [left|center|right|число] [once]
       const pos = c === 'once' ? undefined : c;
-      scene.chars[a] = { mood: b, x: num(pos, POS, scene.chars[a]?.x ?? 50), once: args.slice(2).includes('once') };
+      scene.chars[a] = { mood: b, x: num(pos, POS, scene.chars[a]?.x ?? homeOf(a)), once: args.slice(2).includes('once') };
       break;
     }
     case 'hide':
@@ -98,6 +101,21 @@ function syncImages(box, folder, names, ext) {
   }
 }
 
+// звонки: квадратная картинка из assets/zvonok/, висит над окном реплики
+const isCall = name => name.startsWith('zvonok');
+function placeCalls() {
+  const stage = $('stage'), top = $('box').offsetTop;
+  const size = Math.max(80, Math.min(stage.clientWidth * .6, 440, top - 72));
+  stage.style.setProperty('--call-size', size + 'px');
+  stage.style.setProperty('--call-bottom', stage.clientHeight - top + 8 + 'px');
+}
+new ResizeObserver(placeCalls).observe($('box'));
+new ResizeObserver(placeCalls).observe($('stage'));
+
+// квадрат звонка не должен вылезать за край экрана
+const leftOf = (name, x) => isCall(name)
+  ? `clamp(calc(var(--call-size, 260px) / 2), ${x}%, calc(100% - var(--call-size, 260px) / 2))` : x + '%';
+
 function syncChars() {
   const box = $('chars');
   for (const el of alive(box)) if (!scene.chars[el.dataset.key]) fadeOut(el);
@@ -105,15 +123,15 @@ function syncChars() {
     let el = alive(box).find(e => e.dataset.key === name);
     if (!el) {
       el = document.createElement('div');
-      el.className = 'char'; el.dataset.key = name; el.style.left = ch.x + '%';
+      el.className = isCall(name) ? 'char call' : 'char'; el.dataset.key = name; el.style.left = leftOf(name, ch.x);
       box.append(el);
       reveal(el);
     }
-    el.style.left = ch.x + '%';
+    el.style.left = leftOf(name, ch.x);
     if (el.dataset.mood === ch.mood) continue;
     el.dataset.mood = ch.mood;
     const old = [...el.children];
-    const img = image(`assets/char/${name}_${ch.mood}.png`, ch.mood);
+    const img = image(`assets/${isCall(name) ? 'zvonok' : 'char'}/${name}_${ch.mood}.png`, ch.mood);
     el.append(img);
     reveal(img);
     setTimeout(() => old.forEach(o => o.remove()), 350);
@@ -148,6 +166,7 @@ function render() {
     again.className = 'plain';
     $('choices').append(again);
   }
+  placeCalls();
   showItem();
   playMusic();
 }
@@ -175,16 +194,22 @@ function button(label, action) {
   return el;
 }
 
+// Реплика — это строка «Имя: текст», над которой стоит # char: (или # say для реплики без спрайта).
+// Без такого тега строка — повествование, даже если в ней есть двоеточие.
+const SPEECH_TAG = /^\s*(char|say)\s*(:|$)/;
+
 function advance() {
-  let line = '';
+  let line = '', speech = false;
   // персонажи с once уходят, когда игрок листает дальше
   for (const [name, ch] of Object.entries(scene.chars)) if (ch.once) delete scene.chars[name];
   while (!line && story.canContinue) {
     line = story.Continue().trim();
-    story.currentTags.forEach(applyTag);
+    const tags = story.currentTags;
+    tags.forEach(applyTag);
+    speech = tags.some(t => SPEECH_TAG.test(t));
   }
   if (line) {
-    const m = line.match(/^([^:]{1,24}):\s+(.*)$/);   // «Имя: реплика»
+    const m = speech && line.match(/^([^:]{1,40}):\s+(.*)$/);   // «Имя: реплика»
     scene.name = m ? m[1] : '';
     scene.text = m ? m[2] : line;
   }
