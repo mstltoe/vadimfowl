@@ -1387,3 +1387,109 @@ button:focus-visible {
 #skip {
   margin-top: 14px
 }
+
+/* ===== доводки: отступы, герб на ПК, кнопка полного экрана ===== */
+#name {
+  padding-bottom: 14px;
+  margin-bottom: 10px
+}
+
+#toasts div::before {
+  margin-bottom: 10px
+}
+
+@media (orientation:landscape) and (min-height:581px) {
+  #menu .title .crest {
+    height: clamp(210px, 39vh, 420px);
+    margin-bottom: 0
+  }
+
+  #menu .title {
+    padding-bottom: 0
+  }
+
+  .dossier nav {
+    margin-top: 16px
+  }
+}
+
+@media (max-width:699px) {
+  #full {
+    font-size: 0;
+    gap: 0;
+    width: 44px;
+    height: 44px;
+    justify-content: center
+  }
+
+  #stage:has(#menu:not([hidden])) #full {
+    left: 10px;
+    top: calc(10px + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px))
+  }
+
+  #stage:has(#full:not([hidden])) .dossier header {
+    margin-top: 0
+  }
+}
+
+/* ===== компактный интерфейс на телефоне (необязательно) ===== */
+@media (max-width:699px) {
+
+  #home,
+  #mute {
+    font-size: 0;
+    gap: 0;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+    display: flex;
+    align-items: center
+  }
+
+  #home {
+    left: 12px
+  }
+
+  #mute {
+    right: 12px
+  }
+
+  #stage:has(#menu[hidden]) #full {
+    left: 64px
+  }
+
+  #home,
+  #stage:has(#menu[hidden]) #full,
+  #mute {
+    top: calc(12px + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px))
+  }
+
+  #box {
+    left: 10px;
+    right: 10px;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px))
+  }
+
+  #panel {
+    padding: 2px 0 0
+  }
+
+  #name {
+    font-size: 21px;
+    padding-bottom: 12px;
+    margin-bottom: 8px
+  }
+
+  #text {
+    font-size: 17px;
+    line-height: 1.38
+  }
+
+  #choices button {
+    font-size: 16px;
+    min-height: 44px;
+    padding-top: 2px;
+    padding-bottom: 2px
+  }
+}
