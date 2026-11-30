@@ -15,9 +15,9 @@ const empty = () => ({ bg: '', cam: 50, layers: [], chars: {}, fx: [], music: ''
 
 const POS = { left: 25, center: 50, right: 75 };   // центр персонажа, % ширины экрана
 const CAM = { left: 0, center: 50, right: 100 };
-// место по умолчанию: имена с этих начал справа, остальные слева
-const RIGHT_SIDE = ['yokaj', 'primdominus', 'vadim'];
-const homeOf = name => RIGHT_SIDE.some(start => name.startsWith(start)) ? POS.right : POS.left;
+// место по умолчанию: имена с этих начал слева (все Вадимы), остальные справа
+const LEFT_SIDE = ['yokaj', 'primdominus', 'vadim'];
+const homeOf = name => LEFT_SIDE.some(start => name.startsWith(start)) ? POS.left : POS.right;
 const num = (v, table, def) => v === undefined ? def : table[v] ?? (Number.isFinite(+v) ? +v : def);
 
 function applyTag(tag) {
@@ -25,8 +25,8 @@ function applyTag(tag) {
   const args = rest.join(':').trim().split(/\s+/);
   const [a, b, c] = args;
   switch (key.trim()) {
-    case 'bg':
-      if (scene.bg !== a) { scene.bg = a; scene.layers = []; scene.cam = 50; }
+    case 'bg':                            // новая локация — персонажи прошлой сцены уходят
+      if (scene.bg !== a) { scene.bg = a; scene.layers = []; scene.cam = 50; scene.chars = {}; }
       break;
     case 'cam': scene.cam = num(a, CAM, 50); break;
     case 'layer':
@@ -87,17 +87,41 @@ function image(src, key) {
   return img;
 }
 
+// Картинку нет на сервере: пробуем запасные адреса по очереди, а если не нашлась ни одна —
+// убираем её, чтобы не было значка битой картинки. В консоли остаётся, какой файл искали.
+function withFallback(img, urls) {
+  let i = 0;
+  img.onerror = () => {
+    if (++i < urls.length) { img.src = urls[i]; return; }
+    img.onerror = null;
+    console.warn('Нет файла:', urls.join(' или '));
+    img.remove();
+  };
+  img.src = urls[0];
+}
+
+// фон: сначала png, потом jpg; можно указать расширение прямо в теге (# bg: zal.jpg)
+const bgExt = {};                       // какое расширение уже сработало для фона
+function bgUrls(n) {
+  if (/\.\w+$/.test(n)) return [`assets/bg/${n}`];
+  const order = bgExt[n] ? [bgExt[n]] : ['png', 'jpg'];
+  return order.map(ext => `assets/bg/${n}.${ext}`);
+}
+
 // добавляет недостающие картинки и убирает лишние
 function syncImages(box, folder, names, ext) {
   for (const el of alive(box)) if (!names.includes(el.dataset.key)) fadeOut(el);
   for (const n of names) {
     if (alive(box).some(el => el.dataset.key === n)) continue;
-    const img = image(`assets/${folder}/${n}.${ext}`, n);
+    const img = image('', n);
     box.append(img);
-    if (folder === 'bg') {            // фон: сначала jpg, если его нет, то png
+    if (folder === 'bg') {
+      img.onload = () => { bgExt[n] = img.src.split('.').pop(); reveal(img); };
+      withFallback(img, bgUrls(n));
+    } else {
       img.onload = () => reveal(img);
-      img.onerror = () => { img.onerror = null; img.src = `assets/bg/${n}.png`; };
-    } else reveal(img);
+      withFallback(img, [`assets/${folder}/${n}.${ext}`]);
+    }
   }
 }
 
@@ -131,9 +155,13 @@ function syncChars() {
     if (el.dataset.mood === ch.mood) continue;
     el.dataset.mood = ch.mood;
     const old = [...el.children];
-    const img = image(`assets/${isCall(name) ? 'zvonok' : 'char'}/${name}_${ch.mood}.png`, ch.mood);
+    const dir = `assets/${isCall(name) ? 'zvonok' : 'char'}/`;
+    const file = `${name}_${ch.mood}.png`;
+    const img = image('', ch.mood);
+    // сервер различает регистр букв: если vadim_Uhmilka.png нет, пробуем vadim_uhmilka.png
+    img.onload = () => reveal(img);
+    withFallback(img, file === file.toLowerCase() ? [dir + file] : [dir + file, dir + file.toLowerCase()]);
     el.append(img);
-    reveal(img);
     setTimeout(() => old.forEach(o => o.remove()), 350);
   }
 }
@@ -198,6 +226,13 @@ function button(label, action) {
 // Без такого тега строка — повествование, даже если в ней есть двоеточие.
 const SPEECH_TAG = /^\s*(char|say)\s*(:|$)/;
 
+// Персонаж на экране только на своей реплике: у каждой реплики свой # char, поэтому # hide не нужен.
+// # char — остаётся этот персонаж, остальные уходят; любая другая строка (повествование, # say) — уходят все.
+function showOnlySpeaker(tags) {
+  const speakers = tags.filter(t => /^\s*char\s*:/.test(t)).map(t => t.split(':')[1].trim().split(/\s+/)[0]);
+  for (const name of Object.keys(scene.chars)) if (!speakers.includes(name)) delete scene.chars[name];
+}
+
 function advance() {
   let line = '', speech = false;
   // персонажи с once уходят, когда игрок листает дальше
@@ -207,6 +242,7 @@ function advance() {
     const tags = story.currentTags;
     tags.forEach(applyTag);
     speech = tags.some(t => SPEECH_TAG.test(t));
+    showOnlySpeaker(tags);
   }
   if (line) {
     const m = speech && line.match(/^([^:]{1,40}):\s+(.*)$/);   // «Имя: реплика»

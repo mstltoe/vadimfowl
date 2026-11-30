@@ -1051,3 +1051,32 @@ button:focus-visible {
 
 /* звонки: квадрат над окном реплики */
 .char.call{width:var(--call-size,260px);height:var(--call-size,260px);bottom:var(--call-bottom,40%);transition:opacity .4s,left .7s ease-in-out,bottom .25s,width .25s,height .25s}
+
+/* окно предмета крупнее: карточка, текст и кнопка (картинку предмета не трогаем) */
+#item .card {
+  width: min(460px, 100%);
+  gap: 16px;
+  padding: 6px 4px 4px
+}
+
+#item p {
+  font-size: 21px;
+  line-height: 1.45
+}
+
+#item button {
+  min-width: min(260px, 100%);
+  min-height: 60px;
+  font-size: 23px
+}
+
+@media (max-height:700px) {
+  #item p {
+    font-size: 19px
+  }
+
+  #item button {
+    min-height: 52px;
+    font-size: 21px
+  }
+}
