@@ -700,7 +700,7 @@ button:focus-visible {
   width: min(270px, 78%, 36vh);
   height: auto;
   aspect-ratio: auto;
-  margin-bottom: 20px
+  margin-bottom: 10px
 }
 
 @media (max-height:580px) {

@@ -64,7 +64,8 @@ function playSfx(name) {
 
 function toast(message) {
   const el = document.createElement('div');
-  el.textContent = message;
+  el.textContent = message.split(';').map(s => s.trim()).join('\n');   // «;» переносит строку
+  el.style.whiteSpace = 'pre-line';
   $('toasts').append(el);
   setTimeout(() => el.remove(), 3000);
 }
