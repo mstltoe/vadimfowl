@@ -357,17 +357,79 @@ document.addEventListener('keydown', e => {
 });
 
 $('continue').hidden = $('new').hidden = true;
+// ---------- предзагрузка ----------
+// Список файлов берётся из самих тегов story.ink, отдельно его вести не нужно.
+function storyAssets(text) {
+  const code = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  const images = new Map(), audio = new Set();
+  const add = (urls, bg) => images.set(urls[0], { urls, bg });
+  for (const [, key, value] of code.matchAll(/#\s*(bg|layer|char|item|music|sfx)\s*:([^#\n{}|\[\]]*)/g)) {
+    const [a, b] = key === 'item' ? [value.split(';')[0].trim()] : value.trim().split(/\s+/);
+    if (!a) continue;
+    if (key === 'bg') add(bgUrls(a), a);
+    else if (key === 'layer') add([`assets/layer/${a}.png`]);
+    else if (key === 'item') add([`assets/item/${a}.png`]);
+    else if (key === 'char') {
+      if (!b) continue;
+      const dir = `assets/${isCall(a) ? 'zvonok' : 'char'}/`, file = `${a}_${b}.png`;
+      add([...new Set([dir + file, dir + file.toLowerCase()])]);
+    } else if (a !== 'stop') audio.add(`assets/${key}/${a}.mp3`);
+  }
+  add(['ui/crest.svg']);
+  add(['ui/cover.jpg']);
+  return { images: [...images.values()], audio: [...audio] };
+}
+
+const kept = [];                        // держим ссылки, чтобы браузер не выбросил картинки из памяти
+function loadImage({ urls, bg }) {
+  return new Promise(done => {
+    const img = new Image();
+    const timer = setTimeout(done, 20000);          // зависший файл не должен держать всю загрузку
+    const end = () => { clearTimeout(timer); done(); };
+    let i = 0;
+    img.onload = () => { if (bg) bgExt[bg] = urls[i].split('.').pop(); kept.push(img); end(); };
+    img.onerror = () => {
+      if (++i < urls.length) { img.src = urls[i]; return; }
+      if (!urls[0].startsWith('ui/')) console.warn('Нет файла:', urls.join(' или '));
+      end();
+    };
+    img.src = urls[0];
+  });
+}
+
+async function preload(text) {
+  const { images, audio } = storyAssets(text);
+  let count = 0;
+  const step = () => {
+    count++;
+    $('loaded').textContent = `${count} из ${images.length}`;
+    $('fill').style.transform = `scaleX(${count / images.length})`;
+  };
+  const queue = [...images];
+  const worker = async () => { while (queue.length) { await loadImage(queue.shift()); step(); } };
+  const all = Promise.all(Array.from({ length: 6 }, worker));
+  // медленная сеть: через 15 секунд можно войти, не дожидаясь конца
+  const skip = new Promise(done => { $('skip').onclick = done; });
+  const timer = setTimeout(() => { $('skip').hidden = false; }, 15000);
+  await Promise.race([all, skip]);
+  clearTimeout(timer);
+  // звук не задерживает вход: докачивается фоном по одному файлу
+  all.then(async () => { for (const url of audio) await fetch(url).then(r => r.blob()).catch(() => {}); });
+}
+
 fetch('story.ink', { cache: 'no-cache' })
   .then(r => { if (!r.ok) throw new Error('story.ink: ' + r.status); return r.text(); })
-  .then(text => {
+  .then(async text => {
     source = text;
     new inkjs.Compiler(source).Compile();            // ошибки сценария видны сразу
+    await preload(text);
+    $('loader').hidden = true;
     $('new').onclick = () => start(null);
     $('continue').onclick = () => start(store.get());
     showMenu();
     if (playing.get() && store.get()) start(store.get());
   })
-  .catch(e => { $('error').textContent = 'Не удалось загрузить: ' + e.message; });
+  .catch(e => { $('loader').hidden = true; $('error').textContent = 'Не удалось загрузить: ' + e.message; });
 
 // Полный экран: только на компьютере. В Telegram через его API (Bot API 8.0+), в браузере стандартный.
 window.setupFullscreen = function () {
