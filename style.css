@@ -1036,21 +1036,48 @@ button:focus-visible {
   color: #E7CCA9;
   border-image-source: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2264%22 height=%2264%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%232A8B92%22 stop-opacity=%220.55%22/%3E%3Cstop offset=%221%22 stop-color=%22%23174247%22 stop-opacity=%220.95%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points=%229.75,0.75 54.25,0.75 63.25,9.75 63.25,54.25 54.25,63.25 9.75,63.25 0.75,54.25 0.75,9.75%22 fill=%22url(%23g)%22 stroke=%22%2339D5D7%22 stroke-width=%221.5%22/%3E%3Cpolygon points=%2211,4 53,4 60,11 60,53 53,60 11,60 4,53 4,11%22 fill=%22none%22 stroke=%22%2339D5D7%22 stroke-opacity=%220.35%22 stroke-width=%221%22/%3E%3C/svg%3E")
 }
+
 /* размеры меню от высоты окна (горизонтальные экраны) */
-@media (orientation:landscape) and (min-height:581px){
-  #menu .title{padding:8px 0}
-  #menu .title .crest{width:auto;height:clamp(195px,35.75vh,390px);max-width:78%} /* герб на ПК: +30% (было clamp(150px,27.5vh,300px)) */
-  #menu .title h1{font-size:clamp(44px,7.4vh,72px)}
-  #menu .title .sub{font-size:clamp(12px,1.65vh,16px)}
+@media (orientation:landscape) and (min-height:581px) {
+  #menu .title {
+    padding: 8px 0
+  }
+
+  #menu .title .crest {
+    width: auto;
+    height: clamp(195px, 35.75vh, 390px);
+    max-width: 78%
+  }
+
+  /* герб на ПК: +30% (было clamp(150px,27.5vh,300px)) */
+  #menu .title h1 {
+    font-size: clamp(44px, 7.4vh, 72px)
+  }
+
+  #menu .title .sub {
+    font-size: clamp(12px, 1.65vh, 16px)
+  }
 }
 
 /* гриф секретности под служебной строкой */
-.dossier>small{margin-top:10px}
+.dossier>small {
+  margin-top: 10px
+}
+
 /* узкое окно на ПК: служебная строка ниже кнопки полного экрана */
-@media (max-width:699px){#stage:has(#full:not([hidden])) .dossier header{margin-top:46px}}
+@media (max-width:699px) {
+  #stage:has(#full:not([hidden])) .dossier header {
+    margin-top: 46px
+  }
+}
 
 /* звонки: квадрат над окном реплики */
-.char.call{width:var(--call-size,260px);height:var(--call-size,260px);bottom:var(--call-bottom,40%);transition:opacity .4s,left .7s ease-in-out,bottom .25s,width .25s,height .25s}
+.char.call {
+  width: var(--call-size, 260px);
+  height: var(--call-size, 260px);
+  bottom: var(--call-bottom, 40%);
+  transition: opacity .4s, left .7s ease-in-out, bottom .25s, width .25s, height .25s
+}
 
 /* окно предмета крупнее: карточка, текст и кнопка (картинку предмета не трогаем) */
 #item .card {
@@ -1083,27 +1110,240 @@ button:focus-visible {
 
 /* ===== v30 ===== */
 /* без голубого выделения при быстрых кликах */
-#stage{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-#stage img{-webkit-user-drag:none;pointer-events:none}
+#stage {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent
+}
+
+#stage img {
+  -webkit-user-drag: none;
+  pointer-events: none
+}
 
 /* плавные появление и исчезание */
-#bg img,#layers img{transition:opacity .8s ease,object-position 1.2s ease-in-out}
-#bg img[data-gone]{transition:opacity .6s ease .35s}
-.char{transition:opacity .6s ease,left .7s ease-in-out}
-.char img{transition:opacity .5s ease}
-.char img.show.leaving{opacity:0;transition:opacity .45s ease .2s}
-.char.call{transition:opacity .6s ease,left .7s ease-in-out,bottom .25s,width .25s,height .25s}
-#item{animation:appear .35s ease}
-@keyframes appear{from{opacity:0}to{opacity:1}}
+#bg img,
+#layers img {
+  transition: opacity .8s ease, object-position 1.2s ease-in-out
+}
+
+#bg img[data-gone] {
+  transition: opacity .6s ease .35s
+}
+
+.char {
+  transition: opacity .6s ease, left .7s ease-in-out
+}
+
+.char img {
+  transition: opacity .5s ease
+}
+
+.char img.show.leaving {
+  opacity: 0;
+  transition: opacity .45s ease .2s
+}
+
+.char.call {
+  transition: opacity .6s ease, left .7s ease-in-out, bottom .25s, width .25s, height .25s
+}
+
+#item {
+  animation: appear .35s ease
+}
+
+@keyframes appear {
+  from {
+    opacity: 0
+  }
+
+  to {
+    opacity: 1
+  }
+}
 
 /* кнопка выхода в меню */
-#home{position:absolute;left:22px;top:calc(20px + var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px));min-height:44px;width:100px;display:flex;align-items:center;justify-content:center;gap:8px;font:11px var(--mono);letter-spacing:.14em;text-transform:uppercase;border-width:10px;border-image-width:10px;color:var(--paper)}
-#home::before{content:"";width:16px;height:16px;background:var(--gold-hi);--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M3 11l9-8 9 8M5 10v10h14V10'/%3E%3C/svg%3E");-webkit-mask:var(--icon) center/contain no-repeat;mask:var(--icon) center/contain no-repeat}
+#home {
+  position: absolute;
+  left: 22px;
+  top: calc(20px + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
+  min-height: 44px;
+  width: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font: 11px var(--mono);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  border-width: 10px;
+  border-image-width: 10px;
+  color: var(--paper)
+}
+
+#home::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background: var(--gold-hi);
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M3 11l9-8 9 8M5 10v10h14V10'/%3E%3C/svg%3E");
+  -webkit-mask: var(--icon) center/contain no-repeat;
+  mask: var(--icon) center/contain no-repeat
+}
+
 /* в игре кнопка полного экрана стоит правее «Меню», на стартовом экране — в углу */
-#stage:has(#menu[hidden]) #full{left:130px}
-@media (max-width:480px){#stage:has(#menu[hidden]) #full{font-size:0;gap:0;width:44px;justify-content:center}}
+#stage:has(#menu[hidden]) #full {
+  left: 130px
+}
+
+@media (max-width:480px) {
+  #stage:has(#menu[hidden]) #full {
+    font-size: 0;
+    gap: 0;
+    width: 44px;
+    justify-content: center
+  }
+}
 
 /* предмет: выше подложка и больше воздуха вокруг описания */
-#item .card{gap:10px;padding:24px 8px 16px}
-#item p{padding:14px 18px 18px}
-@media (max-height:700px){#item .card{gap:6px;padding:12px 6px 8px}#item p{padding:8px 14px 10px}}
+#item .card {
+  gap: 10px;
+  padding: 24px 8px 16px
+}
+
+#item p {
+  padding: 14px 18px 18px
+}
+
+@media (max-height:700px) {
+  #item .card {
+    gap: 6px;
+    padding: 12px 6px 8px
+  }
+
+  #item p {
+    padding: 8px 14px 10px
+  }
+}
+
+
+/* ===== стиль макета меню (удалить блок, чтобы вернуть прежний) ===== */
+:root {
+  --line: #c29d5f;
+  --line-hi: #d9bd84
+}
+
+button {
+  border-image-source: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2764%27%20height%3D%2764%27%20viewBox%3D%270%200%2064%2064%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27f%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23103638%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%230c2b2e%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%27M9.75%200.75H54.25A9%209%200%200%200%2063.25%209.75V54.25A9%209%200%200%200%2054.25%2063.25H9.75A9%209%200%200%200%200.75%2054.25V9.75A9%209%200%200%200%209.75%200.75Z%27%20fill%3D%27url%28%23f%29%27%20fill-opacity%3D%271%27%20stroke%3D%27%23c29d5f%27%20stroke-opacity%3D%270.85%27%20stroke-width%3D%271.2%27/%3E%3Cpath%20d%3D%27M12%204H52A8%208%200%200%200%2060%2012V52A8%208%200%200%200%2052%2060H12A8%208%200%200%200%204%2052V12A8%208%200%200%200%2012%204Z%27%20fill%3D%27none%27%20stroke%3D%27%23c29d5f%27%20stroke-opacity%3D%270.28%27%20stroke-width%3D%27.7%27/%3E%3C/svg%3E");
+  color: var(--paper)
+}
+
+button:active,
+button:focus-visible {
+  border-image-source: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2764%27%20height%3D%2764%27%20viewBox%3D%270%200%2064%2064%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27f%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%231a5557%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23144446%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%27M9.75%200.75H54.25A9%209%200%200%200%2063.25%209.75V54.25A9%209%200%200%200%2054.25%2063.25H9.75A9%209%200%200%200%200.75%2054.25V9.75A9%209%200%200%200%209.75%200.75Z%27%20fill%3D%27url%28%23f%29%27%20fill-opacity%3D%271%27%20stroke%3D%27%23c29d5f%27%20stroke-opacity%3D%271%27%20stroke-width%3D%271.2%27/%3E%3Cpath%20d%3D%27M12%204H52A8%208%200%200%200%2060%2012V52A8%208%200%200%200%2052%2060H12A8%208%200%200%200%204%2052V12A8%208%200%200%200%2012%204Z%27%20fill%3D%27none%27%20stroke%3D%27%23c29d5f%27%20stroke-opacity%3D%270.7%27%20stroke-width%3D%27.7%27/%3E%3C/svg%3E")
+}
+
+@media (hover:hover) {
+  button:hover {
+    border-image-source: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2764%27%20height%3D%2764%27%20viewBox%3D%270%200%2064%2064%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27f%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%231a5557%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23144446%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%27M9.75%200.75H54.25A9%209%200%200%200%2063.25%209.75V54.25A9%209%200%200%200%2054.25%2063.25H9.75A9%209%200%200%200%200.75%2054.25V9.75A9%209%200%200%200%209.75%200.75Z%27%20fill%3D%27url%28%23f%29%27%20fill-opacity%3D%271%27%20stroke%3D%27%23c29d5f%27%20stroke-opacity%3D%271%27%20stroke-width%3D%271.2%27/%3E%3Cpath%20d%3D%27M12%204H52A8%208%200%200%200%2060%2012V52A8%208%200%200%200%2052%2060H12A8%208%200%200%200%204%2052V12A8%208%200%200%200%2012%204Z%27%20fill%3D%27none%27%20stroke%3D%27%23c29d5f%27%20stroke-opacity%3D%270.7%27%20stroke-width%3D%27.7%27/%3E%3C/svg%3E")
+  }
+}
+
+#home,
+#full,
+#mute {
+  border-image-source: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2764%27%20height%3D%2764%27%20viewBox%3D%270%200%2064%2064%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27f%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%230a2022%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%230a2022%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%27M9.75%200.75H54.25A9%209%200%200%200%2063.25%209.75V54.25A9%209%200%200%200%2054.25%2063.25H9.75A9%209%200%200%200%200.75%2054.25V9.75A9%209%200%200%200%209.75%200.75Z%27%20fill%3D%27url%28%23f%29%27%20fill-opacity%3D%270.85%27%20stroke%3D%27%23c29d5f%27%20stroke-opacity%3D%270.6%27%20stroke-width%3D%271.2%27/%3E%3Cpath%20d%3D%27M12%204H52A8%208%200%200%200%2060%2012V52A8%208%200%200%200%2052%2060H12A8%208%200%200%200%204%2052V12A8%208%200%200%200%2012%204Z%27%20fill%3D%27none%27%20stroke%3D%27%23c29d5f%27%20stroke-opacity%3D%270.18%27%20stroke-width%3D%27.7%27/%3E%3C/svg%3E")
+}
+
+#home:hover,
+#full:hover,
+#mute:hover {
+  border-image-source: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2764%27%20height%3D%2764%27%20viewBox%3D%270%200%2064%2064%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27f%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%231a5557%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23144446%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%27M9.75%200.75H54.25A9%209%200%200%200%2063.25%209.75V54.25A9%209%200%200%200%2054.25%2063.25H9.75A9%209%200%200%200%200.75%2054.25V9.75A9%209%200%200%200%209.75%200.75Z%27%20fill%3D%27url%28%23f%29%27%20fill-opacity%3D%271%27%20stroke%3D%27%23c29d5f%27%20stroke-opacity%3D%271%27%20stroke-width%3D%271.2%27/%3E%3Cpath%20d%3D%27M12%204H52A8%208%200%200%200%2060%2012V52A8%208%200%200%200%2052%2060H12A8%208%200%200%200%204%2052V12A8%208%200%200%200%2012%204Z%27%20fill%3D%27none%27%20stroke%3D%27%23c29d5f%27%20stroke-opacity%3D%270.7%27%20stroke-width%3D%27.7%27/%3E%3C/svg%3E")
+}
+
+#box {
+  border-image-source: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2780%27%20height%3D%2780%27%20viewBox%3D%270%200%2080%2080%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27f%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%230a2022%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23081a1c%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%27M13.75%200.75H66.25A13%2013%200%200%200%2079.25%2013.75V66.25A13%2013%200%200%200%2066.25%2079.25H13.75A13%2013%200%200%200%200.75%2066.25V13.75A13%2013%200%200%200%2013.75%200.75Z%27%20fill%3D%27url%28%23f%29%27%20fill-opacity%3D%270.95%27%20stroke%3D%27%23c29d5f%27%20stroke-opacity%3D%270.8%27%20stroke-width%3D%271.2%27/%3E%3Cpath%20d%3D%27M16%204H64A12%2012%200%200%200%2076%2016V64A12%2012%200%200%200%2064%2076H16A12%2012%200%200%200%204%2064V16A12%2012%200%200%200%2016%204Z%27%20fill%3D%27none%27%20stroke%3D%27%23c29d5f%27%20stroke-opacity%3D%270.3%27%20stroke-width%3D%27.7%27/%3E%3C/svg%3E");
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, .4))
+}
+
+#toasts div,
+#volume,
+#item .card {
+  border-image-source: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2780%27%20height%3D%2780%27%20viewBox%3D%270%200%2080%2080%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27f%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%230a2022%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23081a1c%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%27M13.75%200.75H66.25A13%2013%200%200%200%2079.25%2013.75V66.25A13%2013%200%200%200%2066.25%2079.25H13.75A13%2013%200%200%200%200.75%2066.25V13.75A13%2013%200%200%200%2013.75%200.75Z%27%20fill%3D%27url%28%23f%29%27%20fill-opacity%3D%270.95%27%20stroke%3D%27%23c29d5f%27%20stroke-opacity%3D%270.8%27%20stroke-width%3D%271.2%27/%3E%3Cpath%20d%3D%27M16%204H64A12%2012%200%200%200%2076%2016V64A12%2012%200%200%200%2064%2076H16A12%2012%200%200%200%204%2064V16A12%2012%200%200%200%2016%204Z%27%20fill%3D%27none%27%20stroke%3D%27%23c29d5f%27%20stroke-opacity%3D%270.3%27%20stroke-width%3D%27.7%27/%3E%3C/svg%3E")
+}
+
+#home::before,
+#full::before,
+#mute::before {
+  background: var(--line-hi)
+}
+
+#level {
+  accent-color: var(--line)
+}
+
+/* меню: линии и ромбы вместо рамки */
+.dossier {
+  border-image: none
+}
+
+.dossier header {
+  color: #a9a48f;
+  padding-bottom: 12px;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2712%27%20height%3D%2712%27%3E%3Cpath%20d%3D%27M6%200L7.6%204.4%2012%206%207.6%207.6%206%2012%204.4%207.6%200%206%204.4%204.4Z%27%20fill%3D%27%23d9bd84%27/%3E%3C/svg%3E") bottom/9px 9px no-repeat, linear-gradient(90deg, transparent, var(--line), transparent) 50% calc(100% - 4px)/260px 1px no-repeat
+}
+
+.dossier>small {
+  margin-top: 6px;
+  border-color: rgba(194, 157, 95, .6)
+}
+
+#menu .sub {
+  padding-top: 20px;
+  color: var(--line-hi);
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2712%27%20height%3D%2712%27%3E%3Cpath%20d%3D%27M6%200L7.6%204.4%2012%206%207.6%207.6%206%2012%204.4%207.6%200%206%204.4%204.4Z%27%20fill%3D%27%23d9bd84%27/%3E%3C/svg%3E") top/12px 12px no-repeat, linear-gradient(90deg, transparent, var(--line) 20%, var(--line) 45%, transparent 45%, transparent 55%, var(--line) 55%, var(--line) 80%, transparent) 0 6px/100% 1px no-repeat
+}
+
+.dossier nav button,
+#continue:not([hidden]),
+#continue[hidden]+#new,
+#continue:not([hidden])+#new {
+  color: var(--paper)
+}
+
+#continue:not([hidden])+#new {
+  border-image-source: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2764%27%20height%3D%2764%27%20viewBox%3D%270%200%2064%2064%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27f%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23103638%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%230c2b2e%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%27M9.75%200.75H54.25A9%209%200%200%200%2063.25%209.75V54.25A9%209%200%200%200%2054.25%2063.25H9.75A9%209%200%200%200%200.75%2054.25V9.75A9%209%200%200%200%209.75%200.75Z%27%20fill%3D%27url%28%23f%29%27%20fill-opacity%3D%271%27%20stroke%3D%27%23c29d5f%27%20stroke-opacity%3D%270.85%27%20stroke-width%3D%271.2%27/%3E%3Cpath%20d%3D%27M12%204H52A8%208%200%200%200%2060%2012V52A8%208%200%200%200%2052%2060H12A8%208%200%200%200%204%2052V12A8%208%200%200%200%2012%204Z%27%20fill%3D%27none%27%20stroke%3D%27%23c29d5f%27%20stroke-opacity%3D%270.28%27%20stroke-width%3D%27.7%27/%3E%3C/svg%3E")
+}
+
+#continue:not([hidden]),
+#continue[hidden]+#new {
+  border-image-source: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2764%27%20height%3D%2764%27%20viewBox%3D%270%200%2064%2064%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27f%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%231a5557%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23144446%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%27M9.75%200.75H54.25A9%209%200%200%200%2063.25%209.75V54.25A9%209%200%200%200%2054.25%2063.25H9.75A9%209%200%200%200%200.75%2054.25V9.75A9%209%200%200%200%209.75%200.75Z%27%20fill%3D%27url%28%23f%29%27%20fill-opacity%3D%271%27%20stroke%3D%27%23c29d5f%27%20stroke-opacity%3D%271%27%20stroke-width%3D%271.2%27/%3E%3Cpath%20d%3D%27M12%204H52A8%208%200%200%200%2060%2012V52A8%208%200%200%200%2052%2060H12A8%208%200%200%200%204%2052V12A8%208%200%200%200%2012%204Z%27%20fill%3D%27none%27%20stroke%3D%27%23c29d5f%27%20stroke-opacity%3D%270.7%27%20stroke-width%3D%27.7%27/%3E%3C/svg%3E")
+}
+
+/* реплика, выборы, уведомления, предмет */
+#name {
+  padding-bottom: 9px;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2712%27%20height%3D%2712%27%3E%3Cpath%20d%3D%27M6%200L7.6%204.4%2012%206%207.6%207.6%206%2012%204.4%207.6%200%206%204.4%204.4Z%27%20fill%3D%27%23d9bd84%27/%3E%3C/svg%3E") left bottom/9px 9px no-repeat, linear-gradient(90deg, var(--line), transparent) 14px calc(100% - 4px)/calc(100% - 14px) 1px no-repeat
+}
+
+#choices:not(:empty) {
+  border-top-color: rgba(194, 157, 95, .35)
+}
+
+#choices button::before {
+  border-right-color: rgba(194, 157, 95, .55)
+}
+
+#choices button::after {
+  color: var(--line-hi)
+}
+
+#toasts div::before {
+  color: var(--line-hi)
+}
+
+#item button {
+  border-image-source: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2764%27%20height%3D%2764%27%20viewBox%3D%270%200%2064%2064%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27f%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%231a5557%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23144446%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%27M9.75%200.75H54.25A9%209%200%200%200%2063.25%209.75V54.25A9%209%200%200%200%2054.25%2063.25H9.75A9%209%200%200%200%200.75%2054.25V9.75A9%209%200%200%200%209.75%200.75Z%27%20fill%3D%27url%28%23f%29%27%20fill-opacity%3D%271%27%20stroke%3D%27%23c29d5f%27%20stroke-opacity%3D%271%27%20stroke-width%3D%271.2%27/%3E%3Cpath%20d%3D%27M12%204H52A8%208%200%200%200%2060%2012V52A8%208%200%200%200%2052%2060H12A8%208%200%200%200%204%2052V12A8%208%200%200%200%2012%204Z%27%20fill%3D%27none%27%20stroke%3D%27%23c29d5f%27%20stroke-opacity%3D%270.7%27%20stroke-width%3D%27.7%27/%3E%3C/svg%3E");
+  color: var(--paper)
+}
