@@ -280,7 +280,7 @@ button {
   border-style: solid;
   border-color: transparent;
   border-width: 14px;
-  border-image: url(ui/button.svg) 20 fill / 14px;
+  border-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2264%22 height=%2264%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23174247%22 stop-opacity=%220.9%22/%3E%3Cstop offset=%221%22 stop-color=%22%23091A1C%22 stop-opacity=%220.95%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points=%229.75,0.75 54.25,0.75 63.25,9.75 63.25,54.25 54.25,63.25 9.75,63.25 0.75,54.25 0.75,9.75%22 fill=%22url(%23g)%22 stroke=%22%232A8B92%22 stroke-width=%221.5%22/%3E%3Cpolygon points=%2211,4 53,4 60,11 60,53 53,60 11,60 4,53 4,11%22 fill=%22none%22 stroke=%22%2339D5D7%22 stroke-opacity=%220.15%22 stroke-width=%221%22/%3E%3C/svg%3E") 20 fill / 14px;
   border-radius: 0;
   padding: 0 6px;
   cursor: pointer;
@@ -289,13 +289,13 @@ button {
 
 button:active,
 button:focus-visible {
-  border-image-source: url(ui/button-active.svg);
+  border-image-source: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2264%22 height=%2264%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%232A8B92%22 stop-opacity=%220.55%22/%3E%3Cstop offset=%221%22 stop-color=%22%23174247%22 stop-opacity=%220.95%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points=%229.75,0.75 54.25,0.75 63.25,9.75 63.25,54.25 54.25,63.25 9.75,63.25 0.75,54.25 0.75,9.75%22 fill=%22url(%23g)%22 stroke=%22%2339D5D7%22 stroke-width=%221.5%22/%3E%3Cpolygon points=%2211,4 53,4 60,11 60,53 53,60 11,60 4,53 4,11%22 fill=%22none%22 stroke=%22%2339D5D7%22 stroke-opacity=%220.35%22 stroke-width=%221%22/%3E%3C/svg%3E");
   outline: 0
 }
 
 @media (hover:hover) {
   button:hover {
-    border-image-source: url(ui/button-active.svg)
+    border-image-source: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2264%22 height=%2264%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%232A8B92%22 stop-opacity=%220.55%22/%3E%3Cstop offset=%221%22 stop-color=%22%23174247%22 stop-opacity=%220.95%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points=%229.75,0.75 54.25,0.75 63.25,9.75 63.25,54.25 54.25,63.25 9.75,63.25 0.75,54.25 0.75,9.75%22 fill=%22url(%23g)%22 stroke=%22%2339D5D7%22 stroke-width=%221.5%22/%3E%3Cpolygon points=%2211,4 53,4 60,11 60,53 53,60 11,60 4,53 4,11%22 fill=%22none%22 stroke=%22%2339D5D7%22 stroke-opacity=%220.35%22 stroke-width=%221%22/%3E%3C/svg%3E")
   }
 }
 
@@ -334,7 +334,7 @@ button:focus-visible {
   clip-path: none;
   overflow: visible;
   border: 20px solid transparent;
-  border-image: url(ui/panel.svg) 26 fill / 20px;
+  border-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2280%22 height=%2280%22 viewBox=%220 0 80 80%22%3E%3Cpolygon points=%2212.75,0.75 67.25,0.75 79.25,12.75 79.25,67.25 67.25,79.25 12.75,79.25 0.75,67.25 0.75,12.75%22 fill=%22%23091A1C%22 fill-opacity=%220.94%22 stroke=%22%232A8B92%22 stroke-width=%221.25%22/%3E%3Cpolygon points=%2215,5 65,5 75,15 75,65 65,75 15,75 5,65 5,15%22 fill=%22none%22 stroke=%22%2339D5D7%22 stroke-opacity=%220.18%22 stroke-width=%221%22/%3E%3Cpath d=%22M2.5 11.5V2.5H11.5M68.5 2.5H77.5V11.5M77.5 68.5V77.5H68.5M11.5 77.5H2.5V68.5%22 fill=%22none%22 stroke=%22%2339D5D7%22 stroke-opacity=%220.7%22 stroke-width=%221.5%22/%3E%3C/svg%3E") 26 fill / 20px;
   filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .6))
 }
 
@@ -424,7 +424,7 @@ button:focus-visible {
 
 #toasts div {
   border: 12px solid transparent;
-  border-image: url(ui/panel.svg) 26 fill / 14px;
+  border-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2280%22 height=%2280%22 viewBox=%220 0 80 80%22%3E%3Cpolygon points=%2212.75,0.75 67.25,0.75 79.25,12.75 79.25,67.25 67.25,79.25 12.75,79.25 0.75,67.25 0.75,12.75%22 fill=%22%23091A1C%22 fill-opacity=%220.94%22 stroke=%22%232A8B92%22 stroke-width=%221.25%22/%3E%3Cpolygon points=%2215,5 65,5 75,15 75,65 65,75 15,75 5,65 5,15%22 fill=%22none%22 stroke=%22%2339D5D7%22 stroke-opacity=%220.18%22 stroke-width=%221%22/%3E%3Cpath d=%22M2.5 11.5V2.5H11.5M68.5 2.5H77.5V11.5M77.5 68.5V77.5H68.5M11.5 77.5H2.5V68.5%22 fill=%22none%22 stroke=%22%2339D5D7%22 stroke-opacity=%220.7%22 stroke-width=%221.5%22/%3E%3C/svg%3E") 26 fill / 14px;
   background: none;
   padding: 0 12px;
   color: var(--paper);
@@ -469,7 +469,7 @@ button:focus-visible {
   display: block;
   overflow: auto;
   padding: 10px;
-  background: linear-gradient(rgba(6, 11, 11, .45), rgba(6, 11, 11, .35) 45%, rgba(6, 11, 11, .85)), url(ui/texture.svg) center top/480px, url(ui/cover.jpg) center/cover, radial-gradient(circle at 50% 38%, #174247, var(--ink) 75%)
+  background: linear-gradient(rgba(6, 11, 11, .45), rgba(6, 11, 11, .35) 45%, rgba(6, 11, 11, .85)), url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2248%22 height=%2248%22 viewBox=%220 0 48 48%22%3E%3Cpath d=%22M48 0H0V48%22 fill=%22none%22 stroke=%22%232A8B92%22 stroke-opacity=%220.12%22 stroke-width=%221%22/%3E%3Ccircle cx=%220%22 cy=%220%22 r=%221.2%22 fill=%22%2339D5D7%22 fill-opacity=%220.25%22/%3E%3C/svg%3E") center top/48px, url(ui/cover.jpg) center/cover, radial-gradient(circle at 50% 38%, #174247, var(--ink) 75%)
 }
 
 .dossier {
@@ -480,7 +480,7 @@ button:focus-visible {
   text-align: center;
   padding: 6px 8px 12px;
   border: 20px solid transparent;
-  border-image: url(ui/frame.svg) 26 / 20px
+  border-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2280%22 height=%2280%22 viewBox=%220 0 80 80%22%3E%3Crect x=%224.5%22 y=%224.5%22 width=%2271%22 height=%2271%22 fill=%22none%22 stroke=%22%232A8B92%22 stroke-opacity=%220.5%22 stroke-width=%221%22/%3E%3Cpath d=%22M2.5 18.5V2.5H18.5M61.5 2.5H77.5V18.5M77.5 61.5V77.5H61.5M18.5 77.5H2.5V61.5%22 fill=%22none%22 stroke=%22%2339D5D7%22 stroke-width=%222%22/%3E%3C/svg%3E") 26 / 20px
 }
 
 .dossier header {
@@ -552,7 +552,7 @@ button:focus-visible {
 /* главное действие залито: «Продолжить», а без сохранения «Начать» */
 #continue:not([hidden]),
 #continue[hidden]+#new {
-  border-image-source: url(ui/button-active.svg);
+  border-image-source: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2264%22 height=%2264%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%232A8B92%22 stop-opacity=%220.55%22/%3E%3Cstop offset=%221%22 stop-color=%22%23174247%22 stop-opacity=%220.95%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points=%229.75,0.75 54.25,0.75 63.25,9.75 63.25,54.25 54.25,63.25 9.75,63.25 0.75,54.25 0.75,9.75%22 fill=%22url(%23g)%22 stroke=%22%2339D5D7%22 stroke-width=%221.5%22/%3E%3Cpolygon points=%2211,4 53,4 60,11 60,53 53,60 11,60 4,53 4,11%22 fill=%22none%22 stroke=%22%2339D5D7%22 stroke-opacity=%220.35%22 stroke-width=%221%22/%3E%3C/svg%3E");
   color: #E7CCA9
 }
 
@@ -925,7 +925,7 @@ button:focus-visible {
   gap: 6px;
   padding: 4px 6px;
   border: 12px solid transparent;
-  border-image: url(ui/panel.svg) 26 fill / 14px;
+  border-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2280%22 height=%2280%22 viewBox=%220 0 80 80%22%3E%3Cpolygon points=%2212.75,0.75 67.25,0.75 79.25,12.75 79.25,67.25 67.25,79.25 12.75,79.25 0.75,67.25 0.75,12.75%22 fill=%22%23091A1C%22 fill-opacity=%220.94%22 stroke=%22%232A8B92%22 stroke-width=%221.25%22/%3E%3Cpolygon points=%2215,5 65,5 75,15 75,65 65,75 15,75 5,65 5,15%22 fill=%22none%22 stroke=%22%2339D5D7%22 stroke-opacity=%220.18%22 stroke-width=%221%22/%3E%3Cpath d=%22M2.5 11.5V2.5H11.5M68.5 2.5H77.5V11.5M77.5 68.5V77.5H68.5M11.5 77.5H2.5V68.5%22 fill=%22none%22 stroke=%22%2339D5D7%22 stroke-opacity=%220.7%22 stroke-width=%221.5%22/%3E%3C/svg%3E") 26 fill / 14px;
   animation: unfold .18s ease-out
 }
 
@@ -984,7 +984,7 @@ button:focus-visible {
   position: absolute;
   z-index: -1;
   inset: calc(5px - var(--bw));
-  background: url(ui/paper.svg) 0 0/24px;
+  background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22 viewBox=%220 0 24 24%22%3E%3Ccircle cx=%223%22 cy=%225%22 r=%22.8%22 fill=%22%23BDAE94%22/%3E%3Ccircle cx=%2215%22 cy=%222%22 r=%22.6%22 fill=%22%23E7CCA9%22/%3E%3Ccircle cx=%229%22 cy=%2214%22 r=%22.7%22 fill=%22%23BDAE94%22/%3E%3Ccircle cx=%2220%22 cy=%2218%22 r=%22.8%22 fill=%22%23787E72%22/%3E%3C/svg%3E") 0 0/24px;
   opacity: .1;
   pointer-events: none;
   clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px)
@@ -1014,7 +1014,7 @@ button:focus-visible {
   gap: 12px;
   text-align: center;
   border: 20px solid transparent;
-  border-image: url(ui/panel.svg) 26 fill / 20px
+  border-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2280%22 height=%2280%22 viewBox=%220 0 80 80%22%3E%3Cpolygon points=%2212.75,0.75 67.25,0.75 79.25,12.75 79.25,67.25 67.25,79.25 12.75,79.25 0.75,67.25 0.75,12.75%22 fill=%22%23091A1C%22 fill-opacity=%220.94%22 stroke=%22%232A8B92%22 stroke-width=%221.25%22/%3E%3Cpolygon points=%2215,5 65,5 75,15 75,65 65,75 15,75 5,65 5,15%22 fill=%22none%22 stroke=%22%2339D5D7%22 stroke-opacity=%220.18%22 stroke-width=%221%22/%3E%3Cpath d=%22M2.5 11.5V2.5H11.5M68.5 2.5H77.5V11.5M77.5 68.5V77.5H68.5M11.5 77.5H2.5V68.5%22 fill=%22none%22 stroke=%22%2339D5D7%22 stroke-opacity=%220.7%22 stroke-width=%221.5%22/%3E%3C/svg%3E") 26 fill / 20px
 }
 
 #item img {
@@ -1034,7 +1034,7 @@ button:focus-visible {
   min-height: 50px;
   font: 700 20px/1.2 var(--serif);
   color: #E7CCA9;
-  border-image-source: url(ui/button-active.svg)
+  border-image-source: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2264%22 height=%2264%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%232A8B92%22 stop-opacity=%220.55%22/%3E%3Cstop offset=%221%22 stop-color=%22%23174247%22 stop-opacity=%220.95%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points=%229.75,0.75 54.25,0.75 63.25,9.75 63.25,54.25 54.25,63.25 9.75,63.25 0.75,54.25 0.75,9.75%22 fill=%22url(%23g)%22 stroke=%22%2339D5D7%22 stroke-width=%221.5%22/%3E%3Cpolygon points=%2211,4 53,4 60,11 60,53 53,60 11,60 4,53 4,11%22 fill=%22none%22 stroke=%22%2339D5D7%22 stroke-opacity=%220.35%22 stroke-width=%221%22/%3E%3C/svg%3E")
 }
 /* размеры меню от высоты окна (горизонтальные экраны) */
 @media (orientation:landscape) and (min-height:581px){
