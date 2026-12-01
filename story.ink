@@ -1458,8 +1458,8 @@ TODO слева начало Вадим
 
 # layer: leviy_1 off
 # layer: praviy_1 off
-# layer: svet_v_okne on
 # bg: sosedniy_dom
+# layer: svet_v_okne on
 # music: They_Come_at_Night
 
 В доме напротив мягко вспыхнула настольная лампа.
