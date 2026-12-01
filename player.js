@@ -1,10 +1,34 @@
 'use strict';
+// «Вадим Фаул»: плеер сценария story.ink.
+// Разделы: настройки и состояние → теги → сцена → звук → ход истории → меню →
+//          управление → предзагрузка → платформа → запуск.
+
+
+// ========== Настройки и состояние ==========
+
 const SAVE = 'novel-save-v2';           // сменить после правок сценария, если старые сохранения ломаются
 const $ = id => document.getElementById(id);
-const music = new Audio(); music.loop = true;
-let story, source, scene, muted = false;
-let volume = 1;               // меняется только на компьютере
+
+// где стоят персонажи
+const POS = { left: 25, center: 50, right: 75 };   // центр персонажа, % ширины экрана
+const CAM = { left: 0, center: 50, right: 100 };
+// звонки: имя начинается с zvonok
+const isCall = name => name.startsWith('zvonok');
+// место по умолчанию: имена с этих начал слева (все Вадимы), остальные справа
+const LEFT_SIDE = ['yokaj', 'primdominus', 'vadim'];
+const homeOf = name => LEFT_SIDE.some(start => name.startsWith(start)) ? POS.left : POS.right;
+
+// игра
+let story, source, scene;
 let desktop = false;
+let blackout = 0, busy = false;    // затемнение между локациями
+let toasts = [];                   // уведомления текущей реплики
+const FADE_IN = 500, FADE_OUT = 700;
+
+// звук
+const music = new Audio(); music.loop = true;
+let volume = 1;               // меняется только на компьютере
+let muted = false;
 const sounds = new Set();
 
 const store = {
@@ -13,11 +37,11 @@ const store = {
 };
 const empty = () => ({ bg: '', cam: 50, layers: [], chars: {}, fx: [], music: '', name: '', text: '' });
 
-const POS = { left: 25, center: 50, right: 75 };   // центр персонажа, % ширины экрана
-const CAM = { left: 0, center: 50, right: 100 };
-// место по умолчанию: имена с этих начал слева (все Вадимы), остальные справа
-const LEFT_SIDE = ['yokaj', 'primdominus', 'vadim'];
-const homeOf = name => LEFT_SIDE.some(start => name.startsWith(start)) ? POS.left : POS.right;
+const wait = ms => new Promise(done => setTimeout(done, ms));
+
+
+// ========== Теги сценария ==========
+
 const num = (v, table, def) => v === undefined ? def : table[v] ?? (Number.isFinite(+v) ? +v : def);
 
 function applyTag(tag) {
@@ -56,40 +80,8 @@ function applyTag(tag) {
   }
 }
 
-// переход между локациями: экран гаснет, сцена меняется в темноте, потом проявляется
-let blackout = 0, busy = false, toasts = [];
-const FADE_IN = 500, FADE_OUT = 700;
-const wait = ms => new Promise(done => setTimeout(done, ms));
 
-async function throughDark(seconds, change) {
-  busy = true;
-  $('box').inert = true;                    // старые кнопки выбора нельзя нажать и с клавиатуры
-  $('veil').classList.add('on');
-  await wait(FADE_IN);
-  change();
-  await wait(seconds * 1000);
-  $('veil').classList.remove('on');
-  await wait(FADE_OUT);
-  $('box').inert = false;
-  busy = false;
-}
-
-function playSfx(name) {
-  if (muted) return;
-  const sound = new Audio(`assets/sfx/${name}.mp3`);
-  sound.volume = volume;
-  sounds.add(sound);
-  sound.onended = () => sounds.delete(sound);
-  sound.play().catch(() => {});
-}
-
-function toast(message) {
-  const el = document.createElement('div');
-  el.textContent = message.split(';').map(s => s.trim()).join('\n');   // «;» переносит строку
-  el.style.whiteSpace = 'pre-line';
-  $('toasts').append(el);
-  setTimeout(() => el.remove(), 3000);
-}
+// ========== Сцена: фон, слои, персонажи ==========
 
 // плавное появление и удаление элементов
 function reveal(el) {
@@ -148,7 +140,6 @@ function syncImages(box, folder, names, ext) {
 }
 
 // звонки: квадратная картинка из assets/zvonok/, висит над окном реплики
-const isCall = name => name.startsWith('zvonok');
 function placeCalls() {
   const stage = $('stage'), top = $('box').offsetTop;
   const size = Math.max(80, Math.min(stage.clientWidth * .6, 440, top - 72));
@@ -190,44 +181,8 @@ function syncChars() {
   }
 }
 
-// Плавная смена музыки: старый трек затихает, новый нарастает. gain — доля от выбранной громкости.
-// iPhone не даёт странице менять громкость, там трек переключается сразу.
-const canFade = (() => { const a = new Audio(); a.volume = .5; return a.volume === .5; })();
-let gain = 1, fadeTimer, wanted = null;
-const applyVolume = () => { music.volume = Math.min(1, Math.max(0, volume * gain)); };
 
-function fade(to, ms, done) {
-  clearInterval(fadeTimer);
-  const from = gain, began = Date.now();
-  fadeTimer = setInterval(() => {
-    const k = Math.min(1, (Date.now() - began) / ms);
-    gain = from + (to - from) * k;
-    applyVolume();
-    if (k === 1) { clearInterval(fadeTimer); done?.(); }
-  }, 30);
-}
-
-function stopMusic() { clearInterval(fadeTimer); wanted = null; music.pause(); }
-
-function playMusic() {
-  const url = scene.music ? `assets/music/${scene.music}.mp3` : '';
-  const current = music.getAttribute('src');
-  music.muted = muted;
-  if (!canFade) {
-    if (!url) { music.pause(); return; }
-    if (current !== url) music.src = url;
-    music.play().catch(() => {});
-    return;
-  }
-  if (url === wanted && (!url || !music.paused)) return;      // уже играет или уже переключаемся
-  wanted = url;
-  if (!url) { fade(0, 900, () => music.pause()); return; }
-  const rise = () => { music.play().catch(() => {}); fade(1, 1200); };
-  const swap = () => { music.src = url; gain = 0; applyVolume(); rise(); };
-  if (current === url) { if (music.paused) { gain = 0; applyVolume(); } rise(); }
-  else if (!current || music.paused) swap();
-  else fade(0, 900, swap);
-}
+// ========== Сцена: окно реплики, предмет, уведомления, затемнение ==========
 
 function render() {
   $('stage').style.setProperty('--cam', scene.cam + '%');
@@ -275,6 +230,93 @@ function button(label, action) {
   el.onclick = e => { e.stopPropagation(); action(); };
   return el;
 }
+
+function toast(message) {
+  const el = document.createElement('div');
+  el.textContent = message.split(';').map(s => s.trim()).join('\n');   // «;» переносит строку
+  el.style.whiteSpace = 'pre-line';
+  $('toasts').append(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+// переход между локациями: экран гаснет, сцена меняется в темноте, потом проявляется
+async function throughDark(seconds, change) {
+  busy = true;
+  $('box').inert = true;                    // старые кнопки выбора нельзя нажать и с клавиатуры
+  $('veil').classList.add('on');
+  await wait(FADE_IN);
+  change();
+  await wait(seconds * 1000);
+  $('veil').classList.remove('on');
+  await wait(FADE_OUT);
+  $('box').inert = false;
+  busy = false;
+}
+
+
+// ========== Звук ==========
+
+function playSfx(name) {
+  if (muted) return;
+  const sound = new Audio(`assets/sfx/${name}.mp3`);
+  sound.volume = volume;
+  sounds.add(sound);
+  sound.onended = () => sounds.delete(sound);
+  sound.play().catch(() => {});
+}
+
+// Плавная смена музыки: старый трек затихает, новый нарастает. gain — доля от выбранной громкости.
+// iPhone не даёт странице менять громкость, там трек переключается сразу.
+const canFade = (() => { const a = new Audio(); a.volume = .5; return a.volume === .5; })();
+let gain = 1, fadeTimer, wanted = null;
+const applyVolume = () => { music.volume = Math.min(1, Math.max(0, volume * gain)); };
+
+function fade(to, ms, done) {
+  clearInterval(fadeTimer);
+  const from = gain, began = Date.now();
+  fadeTimer = setInterval(() => {
+    const k = Math.min(1, (Date.now() - began) / ms);
+    gain = from + (to - from) * k;
+    applyVolume();
+    if (k === 1) { clearInterval(fadeTimer); done?.(); }
+  }, 30);
+}
+
+function stopMusic() { clearInterval(fadeTimer); wanted = null; music.pause(); }
+
+function playMusic() {
+  const url = scene.music ? `assets/music/${scene.music}.mp3` : '';
+  const current = music.getAttribute('src');
+  music.muted = muted;
+  if (!canFade) {
+    if (!url) { music.pause(); return; }
+    if (current !== url) music.src = url;
+    music.play().catch(() => {});
+    return;
+  }
+  if (url === wanted && (!url || !music.paused)) return;      // уже играет или уже переключаемся
+  wanted = url;
+  if (!url) { fade(0, 900, () => music.pause()); return; }
+  const rise = () => { music.play().catch(() => {}); fade(1, 1200); };
+  const swap = () => { music.src = url; gain = 0; applyVolume(); rise(); };
+  if (current === url) { if (music.paused) { gain = 0; applyVolume(); } rise(); }
+  else if (!current || music.paused) swap();
+  else fade(0, 900, swap);
+}
+
+function updateSound() {
+  music.muted = muted;
+  applyVolume();
+  sounds.forEach(s => { s.muted = muted; s.volume = volume; });
+  const silent = muted || volume === 0;
+  $('mute').dataset.level = silent ? 'off' : volume <= .5 ? 'low' : 'high';
+  $('mute').textContent = desktop ? 'Звук' : muted ? 'Звук: выкл' : 'Звук: вкл';
+  $('level').value = Math.round(volume * 100);
+  $('off').textContent = silent ? 'Включить' : 'Выключить';
+}
+
+
+// ========== Ход истории ==========
 
 // Реплика — это строка «Имя: текст», над которой стоит # char: (или # say для реплики без спрайта).
 // Без такого тега строка — повествование, даже если в ней есть двоеточие.
@@ -325,26 +367,10 @@ function start(save) {
   advance();
 }
 
-// тап в любом месте листает дальше; кнопки и меню исключены
-$('stage').onclick = e => {
-  if (busy || e.target.closest('button, #menu, #item, #volume')) return;
-  if (story?.canContinue) advance();
-};
-function updateSound() {
-  music.muted = muted;
-  applyVolume();
-  sounds.forEach(s => { s.muted = muted; s.volume = volume; });
-  const silent = muted || volume === 0;
-  $('mute').dataset.level = silent ? 'off' : volume <= .5 ? 'low' : 'high';
-  $('mute').textContent = desktop ? 'Звук' : muted ? 'Звук: выкл' : 'Звук: вкл';
-  $('level').value = Math.round(volume * 100);
-  $('off').textContent = silent ? 'Включить' : 'Выключить';
-}
+
+// ========== Меню ==========
+
 const inGame = () => $('menu').hidden;
-document.addEventListener('visibilitychange', () => { if (document.hidden) music.pause(); else if (scene && inGame()) playMusic(); });
-// после перезагрузки браузер не включает звук сам: запускаем музыку по первому касанию или клавише
-for (const type of ['pointerup', 'keydown'])
-  document.addEventListener(type, () => { if (scene && inGame() && scene.music && music.paused) playMusic(); });
 
 // «идёт игра» живёт до закрытия вкладки: F5 продолжает историю, новый запуск открывает меню
 const PLAYING = 'novel-playing';
@@ -370,7 +396,21 @@ $('home').onclick = () => {
   showMenu();
 };
 
-// 6. пробел листает историю
+
+// ========== Управление ==========
+
+// тап в любом месте листает дальше; кнопки и меню исключены
+$('stage').onclick = e => {
+  if (busy || e.target.closest('button, #menu, #item, #volume')) return;
+  if (story?.canContinue) advance();
+};
+
+document.addEventListener('visibilitychange', () => { if (document.hidden) music.pause(); else if (scene && inGame()) playMusic(); });
+// после перезагрузки браузер не включает звук сам: запускаем музыку по первому касанию или клавише
+for (const type of ['pointerup', 'keydown'])
+  document.addEventListener(type, () => { if (scene && inGame() && scene.music && music.paused) playMusic(); });
+
+// пробел листает историю
 // после клика мышью или тапа кнопка не должна держать фокус, иначе пробел достаётся ей
 document.addEventListener('click', e => { if (e.detail) e.target.closest('button')?.blur(); }, true);
 document.addEventListener('keydown', e => {
@@ -382,7 +422,10 @@ document.addEventListener('keydown', e => {
 });
 
 $('continue').hidden = $('new').hidden = true;
-// ---------- предзагрузка ----------
+
+
+// ========== Предзагрузка ==========
+
 // Список файлов берётся из самих тегов story.ink, отдельно его вести не нужно.
 function storyAssets(text) {
   const code = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
@@ -442,42 +485,8 @@ async function preload(text) {
   all.then(async () => { for (const url of audio) await fetch(url).then(r => r.blob()).catch(() => {}); });
 }
 
-fetch('story.ink', { cache: 'no-cache' })
-  .then(r => { if (!r.ok) throw new Error('story.ink: ' + r.status); return r.text(); })
-  .then(async text => {
-    source = text;
-    new inkjs.Compiler(source).Compile();            // ошибки сценария видны сразу
-    await preload(text);
-    $('loader').hidden = true;
-    $('new').onclick = () => start(null);
-    $('continue').onclick = () => start(store.get());
-    showMenu();
-    if (playing.get() && store.get()) start(store.get());
-  })
-  .catch(e => { $('loader').hidden = true; $('error').textContent = 'Не удалось загрузить: ' + e.message; });
 
-// Полный экран: только на компьютере. В Telegram через его API (Bot API 8.0+), в браузере стандартный.
-window.setupFullscreen = function () {
-  window.setupSoundReady && setupSound();          // платформа известна после загрузки скрипта Telegram
-  const app = window.Telegram?.WebApp;
-  const inTelegram = app && app.platform !== 'unknown';
-  const button = $('full');
-  if (['ios', 'android', 'android_x'].includes(app?.platform) || matchMedia('(pointer: coarse)').matches) { button.hidden = true; return; }
-  const supported = inTelegram ? app.isVersionAtLeast('8.0') : document.fullscreenEnabled;
-  const active = () => inTelegram ? app.isFullscreen : !!document.fullscreenElement;
-  const label = () => { button.textContent = active() ? 'Свернуть' : 'Во весь экран'; button.dataset.on = active() ? '1' : ''; };
-  button.hidden = !supported;
-  if (!supported) return;
-  button.onclick = () => {
-    if (inTelegram) active() ? app.exitFullscreen() : app.requestFullscreen();
-    else (active() ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
-  };
-  if (inTelegram) app.onEvent('fullscreenChanged', label);
-  else document.addEventListener('fullscreenchange', label);
-  label();
-};
-// скрипт Telegram грузится асинхронно: если он не придёт, кнопка всё равно появится в обычном браузере
-setupFullscreen();
+// ========== Платформа: полный экран и громкость ==========
 
 // Звук. Телефон: кнопка вкл/выкл. Компьютер: панель с ползунком, открывается наведением или кликом.
 const SOUND = 'novel-sound';
@@ -511,6 +520,47 @@ function setupSound() {
   };
   updateSound();
 }
-window.setupSoundReady = true;
+
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#mute, #volume')) openVolume(false); });
-setupSound();
+
+// Полный экран: только на компьютере. В Telegram через его API (Bot API 8.0+), в браузере стандартный.
+window.setupFullscreen = function () {
+  setupSound();                                   // платформа известна после загрузки скрипта Telegram
+  const app = window.Telegram?.WebApp;
+  const inTelegram = app && app.platform !== 'unknown';
+  const button = $('full');
+  if (['ios', 'android', 'android_x'].includes(app?.platform) || matchMedia('(pointer: coarse)').matches) { button.hidden = true; return; }
+  const supported = inTelegram ? app.isVersionAtLeast('8.0') : document.fullscreenEnabled;
+  const active = () => inTelegram ? app.isFullscreen : !!document.fullscreenElement;
+  const label = () => { button.textContent = active() ? 'Свернуть' : 'Во весь экран'; button.dataset.on = active() ? '1' : ''; };
+  button.hidden = !supported;
+  if (!supported) return;
+  button.onclick = () => {
+    if (inTelegram) active() ? app.exitFullscreen() : app.requestFullscreen();
+    else (active() ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
+  };
+  if (inTelegram) app.onEvent('fullscreenChanged', label);
+  else document.addEventListener('fullscreenchange', label);
+  label();
+};
+
+
+// ========== Запуск ==========
+
+// скрипт Telegram грузится асинхронно: если он не придёт, кнопки всё равно настроятся для браузера.
+// Когда придёт, index.html вызовет setupFullscreen ещё раз.
+setupFullscreen();
+
+fetch('story.ink', { cache: 'no-cache' })
+  .then(r => { if (!r.ok) throw new Error('story.ink: ' + r.status); return r.text(); })
+  .then(async text => {
+    source = text;
+    new inkjs.Compiler(source).Compile();            // ошибки сценария видны сразу
+    await preload(text);
+    $('loader').hidden = true;
+    $('new').onclick = () => start(null);
+    $('continue').onclick = () => start(store.get());
+    showMenu();
+    if (playing.get() && store.get()) start(store.get());
+  })
+  .catch(e => { $('loader').hidden = true; $('error').textContent = 'Не удалось загрузить: ' + e.message; });
