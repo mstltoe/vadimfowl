@@ -14,6 +14,14 @@ const POS = { left: 25, center: 50, right: 75 };   // центр персона�
 const CAM = { left: 0, center: 50, right: 100 };
 // звонки: имя начинается с zvonok
 const isCall = name => name.startsWith('zvonok');
+// иконки статов: название в уведомлении → файл в ui/stats/ (webp или png, без расширения).
+// Строка уведомления вида «Улики +1» или «Азарт −2» показывается с иконкой.
+const STAT_ICONS = {
+  'Улики': 'clues',
+  'Азарт': 'thrill',
+  'Команда': 'team',
+  'Софи': 'sofi',
+};
 // место по умолчанию: имена с этих начал слева (все Вадимы), остальные справа
 const LEFT_SIDE = ['yokaj', 'primdominus', 'vadim'];
 const homeOf = name => LEFT_SIDE.some(start => name.startsWith(start)) ? POS.left : POS.right;
@@ -110,6 +118,7 @@ function imageUrls(folder, name) {
   const names = folder === 'char' || folder === 'zvonok' ? [...new Set([name, name.toLowerCase()])] : [name];
   return names.flatMap(n => FORMATS[folder].map(ext => `assets/${folder}/${n}.${ext}`));
 }
+const statIconUrls = file => /\.\w+$/.test(file) ? [`ui/stats/${file}`] : ['webp', 'png'].map(ext => `ui/stats/${file}.${ext}`);
 
 // какой адрес из списка уже сработал: чтобы не искать повторно несуществующие файлы
 const found = new Map();
@@ -124,7 +133,7 @@ function withFallback(img, urls, missing = () => img.remove()) {
   img.onerror = () => {
     if (++i < list.length) { img.src = list[i]; return; }
     img.onerror = null;
-    if (!urls[0].startsWith('ui/')) console.warn('Нет файла:', urls.join(' или '));
+    if (!urls[0].startsWith('ui/') || urls[0].startsWith('ui/stats/')) console.warn('Нет файла:', urls.join(' или '));
     missing();
   };
   img.src = list[0];
@@ -237,10 +246,26 @@ function button(label, action) {
   return el;
 }
 
+// «Улики +1» → иконка из STAT_ICONS; иначе null
+function statIcon(line) {
+  const m = line.match(/^(.+?)\s*[+\-−–]\s*\d+$/);
+  return m ? STAT_ICONS[m[1].trim()] ?? null : null;
+}
+
 function toast(message) {
   const el = document.createElement('div');
-  el.textContent = message.split(';').map(s => s.trim()).join('\n');   // «;» переносит строку
-  el.style.whiteSpace = 'pre-line';
+  for (const line of message.split(';').map(s => s.trim())) {   // «;» переносит строку
+    const row = document.createElement('p');
+    const icon = statIcon(line);
+    if (icon) {
+      row.className = 'stat';
+      const img = image('', icon);
+      withFallback(img, statIconUrls(icon));   // файла нет — останется только текст
+      row.append(img);
+    }
+    row.append(line);
+    el.append(row);
+  }
   $('toasts').append(el);
   setTimeout(() => el.remove(), 3000);
 }
@@ -448,6 +473,7 @@ function storyAssets(text) {
   }
   add(['ui/crest.svg']);
   add(['ui/cover.jpg']);
+  for (const file of Object.values(STAT_ICONS)) add(statIconUrls(file));
   return { images: [...images.values()], audio: [...audio] };
 }
 

@@ -554,6 +554,26 @@ button:focus-visible {
   animation: toast 3s both;
 }
 
+#toasts p + p {
+  margin-top: 4px;
+}
+
+/* начисление стата: иконка слева от строки (ui/stats/) */
+#toasts p.stat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+#toasts p.stat img {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .5));
+}
+
 #toasts div::before {
   content: "◆ Данные получены ◆";
   display: block;
