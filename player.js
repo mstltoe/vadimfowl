@@ -41,16 +41,37 @@ function applyTag(tag) {
     case 'hide':
       if (a === 'all') scene.chars = {}; else delete scene.chars[a];
       break;
-    case 'fx': scene.fx = a === 'none' ? [] : args; break;
+    case 'fx':
+      if (a === 'blackout') blackout = Math.max(1, +b || 1.2);   // # fx: blackout [секунды темноты], не сохраняется
+      else scene.fx = a === 'none' ? [] : args;
+      break;
     case 'music': scene.music = a === 'stop' ? '' : a; break;
     case 'item': {                        // # item: файл ; подпись ; текст кнопки
       const [file, text = '', action] = rest.join(':').split(';').map(s => s.trim());
       scene.item = { file, text, action: action || 'Принять' };
       break;
     }
-    case 'toast': toast(rest.join(':').trim()); break;   // уведомление, не сохраняется
+    case 'toast': toasts.push(rest.join(':').trim()); break;   // уведомление, не сохраняется
     case 'sfx': playSfx(a); break;        // разовый звук, в сохранение не пишется
   }
+}
+
+// переход между локациями: экран гаснет, сцена меняется в темноте, потом проявляется
+let blackout = 0, busy = false, toasts = [];
+const FADE_IN = 500, FADE_OUT = 700;
+const wait = ms => new Promise(done => setTimeout(done, ms));
+
+async function throughDark(seconds, change) {
+  busy = true;
+  $('box').inert = true;                    // старые кнопки выбора нельзя нажать и с клавиатуры
+  $('veil').classList.add('on');
+  await wait(FADE_IN);
+  change();
+  await wait(seconds * 1000);
+  $('veil').classList.remove('on');
+  await wait(FADE_OUT);
+  $('box').inert = false;
+  busy = false;
 }
 
 function playSfx(name) {
@@ -282,8 +303,11 @@ function advance() {
     scene.name = m ? m[1] : '';
     scene.text = m ? m[2] : line;
   }
-  render();
   store.set({ state: story.state.ToJson(), scene });
+  const notes = toasts.splice(0), seconds = blackout;
+  blackout = 0;
+  if (!seconds) { render(); notes.forEach(toast); return; }
+  throughDark(seconds, render).then(() => notes.forEach(toast));   // уведомления после темноты, иначе их не увидеть
 }
 
 function start(save) {
@@ -303,7 +327,7 @@ function start(save) {
 
 // тап в любом месте листает дальше; кнопки и меню исключены
 $('stage').onclick = e => {
-  if (e.target.closest('button, #menu, #item, #volume')) return;
+  if (busy || e.target.closest('button, #menu, #item, #volume')) return;
   if (story?.canContinue) advance();
 };
 function updateSound() {
@@ -354,7 +378,7 @@ document.addEventListener('keydown', e => {
   // кнопку, выбранную клавишей Tab, и ползунок не перехватываем
   if (e.target.matches('button:focus-visible, input')) return;
   e.preventDefault();
-  if (!e.repeat && $('item').hidden && story.canContinue) advance();
+  if (!e.repeat && !busy && $('item').hidden && story.canContinue) advance();
 });
 
 $('continue').hidden = $('new').hidden = true;

@@ -1493,3 +1493,30 @@ button:focus-visible {
     padding-bottom: 2px
   }
 }
+
+/* ===== v33: персонажи на телефоне ближе; затемнение между локациями ===== */
+@media (orientation:portrait) and (max-width:699px) {
+
+  /* height — крупность, bottom — насколько фигура поднята; звонки не затрагиваются */
+  .char:not(.call) {
+    width: 96%;
+    height: 102%;
+    bottom: 3%
+  }
+}
+
+#veil {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  background: #000;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .7s, visibility 0s .7s
+}
+
+#veil.on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .5s
+}
