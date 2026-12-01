@@ -81,7 +81,7 @@
   --muted: #a9a48f;
   --mono: Terminal, ui-monospace, monospace;
   --serif: Dossier, Georgia, serif;
-  --body: Body, Georgia, serif;
+  --body: Dossier, Georgia, serif;
   /* отступ от системных кнопок Telegram */
   --safe-top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
   --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px));
@@ -1080,7 +1080,7 @@ button:focus-visible {
 
 .dossier button {
   min-height: 54px;
-  font: 700 21px/1.2 var(--serif);
+  font: 400 21px/1.2 var(--serif);
   color: var(--paper)
 }
 
