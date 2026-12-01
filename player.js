@@ -23,7 +23,7 @@ const STAT_ICONS = {
   'Софи': 'sofi',
 };
 // место по умолчанию: имена с этих начал слева (все Вадимы), остальные справа
-const LEFT_SIDE = ['yokaj', 'primdominus', 'vadim'];
+const LEFT_SIDE = ['primdominus', 'vadim'];
 const homeOf = name => LEFT_SIDE.some(start => name.startsWith(start)) ? POS.left : POS.right;
 
 // игра
@@ -202,7 +202,7 @@ function render() {
   syncImages($('bg'), 'bg', scene.bg ? [scene.bg] : []);
   syncImages($('layers'), 'layer', scene.layers);
   syncChars();
-  $('world').classList.toggle('blur', scene.fx.includes('blur'));
+  $('scenery').classList.toggle('blur', scene.fx.includes('blur'));
   $('shade').classList.toggle('on', scene.fx.includes('dark'));
   $('rec').classList.toggle('on', scene.fx.includes('rec'));
   $('name').textContent = scene.name;

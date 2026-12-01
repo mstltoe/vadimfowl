@@ -156,6 +156,7 @@ button:focus-visible {
 }
 
 #world,
+#scenery,
 #bg,
 #layers,
 #chars,
@@ -164,12 +165,12 @@ button:focus-visible {
   inset: 0
 }
 
-/* эффекты # fx */
-#world {
+/* эффекты # fx: действуют на фон и слои, персонажи остаются поверх и в фокусе */
+#scenery {
   transition: filter .6s
 }
 
-#world.blur {
+#scenery.blur {
   filter: blur(7px);
   transform: scale(1.04)
 }
