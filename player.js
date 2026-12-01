@@ -30,6 +30,7 @@ const homeOf = name => LEFT_SIDE.some(start => name.startsWith(start)) ? POS.lef
 let story, source, scene;
 let desktop = false;
 let blackout = 0, busy = false;    // затемнение между локациями
+const DARK = 1.2;                  // сколько секунд держится темнота при смене фона
 let toasts = [];                   // уведомления текущей реплики
 const FADE_IN = 500, FADE_OUT = 700;
 
@@ -57,8 +58,11 @@ function applyTag(tag) {
   const args = rest.join(':').trim().split(/\s+/);
   const [a, b, c] = args;
   switch (key.trim()) {
-    case 'bg':                            // новая локация — персонажи прошлой сцены уходят
-      if (scene.bg !== a) { scene.bg = a; scene.layers = []; scene.cam = 50; scene.chars = {}; }
+    case 'bg':                            // # bg: имя [секунды темноты | cut]
+      if (scene.bg === a) break;
+      // новая локация: экран гаснет, персонажи прошлой сцены уходят. cut — смена без затемнения
+      scene.bg = a; scene.layers = []; scene.cam = 50; scene.chars = {};
+      if (b !== 'cut') blackout = Math.max(blackout, num(b, {}, DARK));
       break;
     case 'cam': scene.cam = num(a, CAM, 50); break;
     case 'layer':
@@ -74,7 +78,7 @@ function applyTag(tag) {
       if (a === 'all') scene.chars = {}; else delete scene.chars[a];
       break;
     case 'fx':
-      if (a === 'blackout') blackout = Math.max(1, +b || 1.2);   // # fx: blackout [секунды темноты], не сохраняется
+      if (a === 'blackout') blackout = num(b, {}, DARK);   // затемнение без смены фона; не сохраняется
       else scene.fx = a === 'none' ? [] : args;   // blur, dark, rec — в любом сочетании
       break;
     case 'particles': scene.particles = a !== 'off'; break;   // # particles: on / off — пылинки, не зависят от fx
@@ -158,7 +162,6 @@ function placeCalls() {
   const size = Math.max(80, Math.min(stage.clientWidth * .6, 440, top - 72));
   stage.style.setProperty('--call-size', size + 'px');
   stage.style.setProperty('--call-bottom', stage.clientHeight - top + 8 + 'px');
-  stage.style.setProperty('--box-gap', stage.clientHeight - top + 12 + 'px');   // рамка REC кончается над окном реплики
 }
 new ResizeObserver(placeCalls).observe($('box'));
 new ResizeObserver(placeCalls).observe($('stage'));
@@ -216,9 +219,10 @@ const dust = (() => {
 
   const make = () => ({
     x: rand(0, w), y: rand(0, h),
-    r: rand(1, 3.2),                        // размер; крупные — как будто не в фокусе, поэтому бледнее
+    r: rand(1.6, 4.4),                      // размер; крупные — как будто не в фокусе, поэтому бледнее
     vx: rand(-5, 5), vy: rand(-4, 3),       // пикселей в секунду
-    a: 0, phase: rand(0, 6.3), speed: rand(.15, .5)
+    a: 0, phase: rand(0, 6.3), speed: rand(.15, .5),
+    life: 0                                 // новая пылинка проявляется плавно, а не вспыхивает
   });
 
   function resize() {
@@ -227,7 +231,7 @@ const dust = (() => {
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const count = Math.round(Math.min(MAX, Math.max(MIN, w * h * DENSITY)));
-    while (list.length < count) { const p = make(); p.a = rand(.12, .38) / (p.r > 2.4 ? 1.6 : 1); list.push(p); }
+    while (list.length < count) { const p = make(); p.a = rand(.35, .75) / (p.r > 3.4 ? 1.3 : 1); list.push(p); }
     list.length = count;
   }
 
@@ -242,7 +246,8 @@ const dust = (() => {
       const m = p.r * 2;
       if (p.x < -m) p.x += w + 2 * m; else if (p.x > w + m) p.x -= w + 2 * m;
       if (p.y < -m) p.y += h + 2 * m; else if (p.y > h + m) p.y -= h + 2 * m;
-      ctx.globalAlpha = p.a * (.6 + .4 * Math.sin(t * p.speed * 2 + p.phase));   // мерцание
+      p.life = Math.min(1, p.life + dt / 1.5);
+      ctx.globalAlpha = p.a * p.life * (.6 + .4 * Math.sin(t * p.speed * 2 + p.phase));   // мерцание
       ctx.drawImage(sprite, p.x - m, p.y - m, m * 2, m * 2);
     }
     frame = requestAnimationFrame(tick);
@@ -345,6 +350,13 @@ function toast(message) {
   setTimeout(() => el.remove(), 3000);
 }
 
+// новый фон загрузился (или не нашёлся); дольше limit не ждём, чтобы экран не завис в темноте
+function bgReady(limit) {
+  const img = alive($('bg')).find(el => el.dataset.key === scene.bg);
+  if (!img || img.naturalWidth) return Promise.resolve();
+  return Promise.race([new Promise(done => img.addEventListener('load', done, { once: true })), wait(limit)]);
+}
+
 // переход между локациями: экран гаснет, сцена меняется в темноте, потом проявляется
 async function throughDark(seconds, change) {
   busy = true;
@@ -352,7 +364,7 @@ async function throughDark(seconds, change) {
   $('veil').classList.add('on');
   await wait(FADE_IN);
   change();
-  await wait(seconds * 1000);
+  await Promise.all([wait(seconds * 1000), bgReady(3000)]);
   $('veil').classList.remove('on');
   await wait(FADE_OUT);
   $('box').inert = false;
