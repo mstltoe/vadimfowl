@@ -101,41 +101,44 @@ function image(src, key) {
   return img;
 }
 
-// Картинки нет на сервере: пробуем запасные адреса по очереди, а если не нашлась ни одна —
-// убираем её, чтобы не было значка битой картинки. В консоли остаётся, какой файл искали.
-function withFallback(img, urls) {
-  let i = 0;
-  img.onerror = () => {
-    if (++i < urls.length) { img.src = urls[i]; return; }
-    img.onerror = null;
-    console.warn('Нет файла:', urls.join(' или '));
-    img.remove();
-  };
-  img.src = urls[0];
+// Адреса картинки по порядку: сначала лёгкий webp, затем остальные форматы.
+// Расширение можно указать прямо в теге (# bg: zal.jpg) — тогда ищется только оно.
+const FORMATS = { bg: ['webp', 'jpg', 'png'], layer: ['webp', 'png'], char: ['webp', 'png'], zvonok: ['webp', 'png'], item: ['webp', 'png'] };
+function imageUrls(folder, name) {
+  if (/\.\w+$/.test(name)) return [`assets/${folder}/${name}`];
+  // сервер различает регистр букв: если vadim_Uhmilka нет, пробуем vadim_uhmilka
+  const names = folder === 'char' || folder === 'zvonok' ? [...new Set([name, name.toLowerCase()])] : [name];
+  return names.flatMap(n => FORMATS[folder].map(ext => `assets/${folder}/${n}.${ext}`));
 }
 
-// фон: сначала png, потом jpg; можно указать расширение прямо в теге (# bg: zal.jpg)
-const bgExt = {};                       // какое расширение уже сработало для фона
-function bgUrls(n) {
-  if (/\.\w+$/.test(n)) return [`assets/bg/${n}`];
-  const order = bgExt[n] ? [bgExt[n]] : ['png', 'jpg'];
-  return order.map(ext => `assets/bg/${n}.${ext}`);
+// какой адрес из списка уже сработал: чтобы не искать повторно несуществующие файлы
+const found = new Map();
+const knownFirst = urls => found.has(urls[0]) ? [found.get(urls[0]), ...urls] : urls;
+
+// Пробуем адреса по очереди. Если не нашёлся ни один, вызывается missing: по умолчанию картинка
+// убирается, чтобы не было значка битой картинки. В консоли остаётся, какой файл искали.
+function withFallback(img, urls, missing = () => img.remove()) {
+  const list = knownFirst(urls);
+  let i = 0;
+  img.addEventListener('load', () => found.set(urls[0], list[i]), { once: true });
+  img.onerror = () => {
+    if (++i < list.length) { img.src = list[i]; return; }
+    img.onerror = null;
+    if (!urls[0].startsWith('ui/')) console.warn('Нет файла:', urls.join(' или '));
+    missing();
+  };
+  img.src = list[0];
 }
 
 // добавляет недостающие картинки и убирает лишние
-function syncImages(box, folder, names, ext) {
+function syncImages(box, folder, names) {
   for (const el of alive(box)) if (!names.includes(el.dataset.key)) fadeOut(el);
   for (const n of names) {
     if (alive(box).some(el => el.dataset.key === n)) continue;
     const img = image('', n);
     box.append(img);
-    if (folder === 'bg') {
-      img.onload = () => { bgExt[n] = img.src.split('.').pop(); reveal(img); };
-      withFallback(img, bgUrls(n));
-    } else {
-      img.onload = () => reveal(img);
-      withFallback(img, [`assets/${folder}/${n}.${ext}`]);
-    }
+    img.onload = () => reveal(img);
+    withFallback(img, imageUrls(folder, n));
   }
 }
 
@@ -168,12 +171,9 @@ function syncChars() {
     if (el.dataset.mood === ch.mood) continue;
     el.dataset.mood = ch.mood;
     const old = [...el.children];
-    const dir = `assets/${isCall(name) ? 'zvonok' : 'char'}/`;
-    const file = `${name}_${ch.mood}.png`;
     const img = image('', ch.mood);
-    // сервер различает регистр букв: если vadim_Uhmilka.png нет, пробуем vadim_uhmilka.png
     img.onload = () => reveal(img);
-    withFallback(img, file === file.toLowerCase() ? [dir + file] : [dir + file, dir + file.toLowerCase()]);
+    withFallback(img, imageUrls(isCall(name) ? 'zvonok' : 'char', `${name}_${ch.mood}`));
     el.append(img);
     // старая эмоция растворяется, пока проявляется новая
     old.forEach(o => o.classList.add('leaving'));
@@ -186,8 +186,8 @@ function syncChars() {
 
 function render() {
   $('stage').style.setProperty('--cam', scene.cam + '%');
-  syncImages($('bg'), 'bg', scene.bg ? [scene.bg] : [], 'jpg');
-  syncImages($('layers'), 'layer', scene.layers, 'png');
+  syncImages($('bg'), 'bg', scene.bg ? [scene.bg] : []);
+  syncImages($('layers'), 'layer', scene.layers);
   syncChars();
   $('world').classList.toggle('blur', scene.fx.includes('blur'));
   $('shade').classList.toggle('on', scene.fx.includes('dark'));
@@ -212,7 +212,13 @@ function showItem() {
   const item = scene.item;
   $('item').hidden = !item;
   if (!item) return;
-  $('item-image').src = `assets/item/${item.file}.png`;
+  const picture = $('item-image');
+  if (picture.dataset.key !== item.file) {
+    picture.dataset.key = item.file;
+    picture.hidden = false;
+    // элемент один на все предметы, поэтому не удаляем его, а прячем
+    withFallback(picture, imageUrls('item', item.file), () => { picture.hidden = true; delete picture.dataset.key; });
+  }
   $('item-text').textContent = item.text;
   $('item-button').textContent = item.action;
 }
@@ -430,17 +436,14 @@ $('continue').hidden = $('new').hidden = true;
 function storyAssets(text) {
   const code = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
   const images = new Map(), audio = new Set();
-  const add = (urls, bg) => images.set(urls[0], { urls, bg });
+  const add = urls => images.set(urls[0], urls);
   for (const [, key, value] of code.matchAll(/#\s*(bg|layer|char|item|music|sfx)\s*:([^#\n{}|\[\]]*)/g)) {
     const [a, b] = key === 'item' ? [value.split(';')[0].trim()] : value.trim().split(/\s+/);
     if (!a) continue;
-    if (key === 'bg') add(bgUrls(a), a);
-    else if (key === 'layer') add([`assets/layer/${a}.png`]);
-    else if (key === 'item') add([`assets/item/${a}.png`]);
+    if (key === 'bg' || key === 'layer' || key === 'item') add(imageUrls(key, a));
     else if (key === 'char') {
       if (!b) continue;
-      const dir = `assets/${isCall(a) ? 'zvonok' : 'char'}/`, file = `${a}_${b}.png`;
-      add([...new Set([dir + file, dir + file.toLowerCase()])]);
+      add(imageUrls(isCall(a) ? 'zvonok' : 'char', `${a}_${b}`));
     } else if (a !== 'stop') audio.add(`assets/${key}/${a}.mp3`);
   }
   add(['ui/crest.svg']);
@@ -449,19 +452,13 @@ function storyAssets(text) {
 }
 
 const kept = [];                        // держим ссылки, чтобы браузер не выбросил картинки из памяти
-function loadImage({ urls, bg }) {
+function loadImage(urls) {
   return new Promise(done => {
     const img = new Image();
     const timer = setTimeout(done, 20000);          // зависший файл не должен держать всю загрузку
     const end = () => { clearTimeout(timer); done(); };
-    let i = 0;
-    img.onload = () => { if (bg) bgExt[bg] = urls[i].split('.').pop(); kept.push(img); end(); };
-    img.onerror = () => {
-      if (++i < urls.length) { img.src = urls[i]; return; }
-      if (!urls[0].startsWith('ui/')) console.warn('Нет файла:', urls.join(' или '));
-      end();
-    };
-    img.src = urls[0];
+    img.onload = () => { kept.push(img); end(); };
+    withFallback(img, urls, end);
   });
 }
 
