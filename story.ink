@@ -22,7 +22,7 @@ VAR Sofi = 0 //Софи
 // Музыка: спокойная, детективная
 // слева начало Вадим
 
-# bg: montazhnaya
+# bg: montazhnaya # fx: blackout
 # music: Midnight_Detective
 
 Особняк спал — по крайней мере, официально.
@@ -400,7 +400,7 @@ TODO слева начало Вадим
 
 -> 06_scene3_library
 === 06_scene3_library ===
-# bg: biblioteka
+# bg: biblioteka # fx: blackout
 # music: The_Gambit
 
 Внизу пахло старой бумагой и пыльным бархатом.
@@ -732,13 +732,13 @@ TODO слева начало Вадим
 
 «С начала дождя. Крыльцо пустое. Следы проявляются на коврике ровно в 23:56. Сам глянь, мне это совсем не нравится».
 
-# bg: zapis_kamery_NO_FOOTPRINTS
+# bg: zapis_kamery_NO_FOOTPRINTS # fx: blackout
 # sfx: zvuk_dojdya
 # music: Without_an_Alibi
 
 На экране была каменная лестница. Дождь серебрил перила. Внизу лежал резиновый коврик. Вадим промотал запись на несколько секунд вперёд.
 
-# bg: zapis_kamery_FOOTPRINTS
+# bg: zapis_kamery_FOOTPRINTS # fx: blackout
 
 На коврике действительно появились четыре мокрых отпечатка. Дверь не открывалась. Людей не было.
 
@@ -749,7 +749,7 @@ TODO слева начало Вадим
 # char: vadim Interes
 Вадим: Миш, можно мне оригинал без увеличения?
 
-# bg: zapis_kamery
+# bg: zapis_kamery # fx: blackout
 
 В полном кадре над входом горел старый фонарь. Внутри абажура, отчаянно и без всякой надежды, билась ночная бабочка.
 
@@ -803,7 +803,7 @@ TODO слева начало Вадим
 # char: vadim Ulibka
 Вадим: Именно. Следы у двери появились четыре минуты назад — значит, гость уже внутри.
 
-# bg: biblioteka
+# bg: biblioteka # fx: blackout
 
 Вадим повернулся к столу и подвинул пуговицу поближе.
 
@@ -880,7 +880,7 @@ TODO слева начало Вадим
 # char: vadim Ulibka
 Вадим: После вас, капитан.
 
-# bg: corridor
+# bg: corridor # fx: blackout
 # music: The_Narrow_Turn
 
 Софи вылетела в коридор, свернула к западной лестнице — туда, где у прихожей стоял узкий столик, — и с разгону ударила лапами по низу приоткрытой двери.
@@ -918,14 +918,14 @@ TODO слева начало Вадим
 # char: vadim usmeshka
 Вадим: Не расстраивайтесь, капитан. Далеко не убежит.
 
-# bg: sad_svet_VIKL
+# bg: sad_svet_VIKL # fx: blackout
 
 Вадим шагнул к высокому окну коридора, выходившему в сад, достал телефон и набрал Мишу.
 
 # char: vadim Interes
 Вадим: Миш, к боковой калитке бежит человек в серой куртке. Заблокируй электрозамок с пульта и включи лампу.
 
-# bg: sad_svet_VKL
+# bg: sad_svet_VKL # fx: blackout
 
 Снаружи над мокрыми кустами разом ударил свет. Беглец на полном ходу дёрнул ручку запертой калитки, оглянулся на вышедшего Мишу и уныло поднял руки.
 
@@ -1018,7 +1018,7 @@ TODO слева начало Вадим
 
 Сергей с облегчением понёс торт в сторону зала, а Вадим, Саша и Софи поднялись по западной лестнице на второй этаж.
 
-# bg: montazhnaya
+# bg: montazhnaya # fx: blackout
 # music: The_Gambit
 
 В монтажной всё оставалось так, как Вадим оставил десять минут назад, — только край коврика под клавиатурой был чуть сдвинут.
@@ -1368,7 +1368,7 @@ TODO слева начало Вадим
 # char: zvonok-anonimous neutral
 Двойник: Вы действительно замечаете всё, Фаул. Посмотрите на второй этаж.
 
-# bg: sosedniy_dom
+# bg: sosedniy_dom # fx: blackout
 # music: They_Come_at_Night
 
 В доме напротив мягко вспыхнула настольная лампа.
@@ -1839,7 +1839,7 @@ TODO слева начало Вадим
 
 -> 06_scene10_hall
 === 06_scene10_hall ===
-# bg: bolshoy_zal
+# bg: bolshoy_zal # fx: blackout
 # music: A_Happy_Ending
 
 Когда Вадим спустился в большой зал, свет вокруг неожиданно погас.
@@ -2198,7 +2198,7 @@ TODO слева начало Вадим
 + […кабинет хозяина цирка.] -> 06_vision_circus // Цирк, ВП
 + […маску ёкая.] -> 06_vision_japan // Японский ритуал, ПЖ
 === 06_vision_space ===
-# bg: kosmos
+# bg: kosmos # fx: blackout
 # music: Rite_of_the_Infinite_Sky
 # sfx: kalik
 # fx: none
@@ -2222,7 +2222,7 @@ TODO слева начало Вадим
 Звёзды поехали вверх, Вадим — вниз, и каменный пол буднично принял его под ноги, будто давно ждал.
 
 # fx: none
-# bg: hattiya_zal_vozvedeniya
+# bg: hattiya_zal_vozvedeniya # fx: blackout
 TODO далее Вадим спрайт прим-доминус
 # sfx: gul_golosov
 
@@ -2444,7 +2444,7 @@ TODO далее Вадим спрайт прим-доминус
 
 Он моргнул. «В. В.» Всё в порядке.
 
-# bg: hattiya_zal_vozvedeniya_FLOT
+# bg: hattiya_zal_vozvedeniya_FLOT # fx: blackout
 # sfx: kosmo_korabli
 
 Свет из купола вдруг померк.
@@ -2511,7 +2511,7 @@ TODO далее Вадим спрайт прим-доминус
 -> 06_wake_up
 === 06_vision_circus ===
 # sfx: tik_chasov
-# bg: cabinet_maestro
+# bg: cabinet_maestro # fx: blackout
 # music: The_Last_Clown
 # fx: none
 Кальянный дым сгустился и вдруг сменился перед глазами тёмными волокнами, напоминающими узор старого дерева.
@@ -2699,7 +2699,7 @@ TODO далее Маэстро спрайт Маэстро в костюме б�
 Он шагнул к двери и широким, приглашающим жестом распахнул её настежь.
 
 # music: Broken_Carousel
-# bg: forgang
+# bg: forgang # fx: blackout
 
 Маэстро неторопливо вышел на середину манежа, развернулся к гостю и трижды размеренно ударил наконечником трости о настил.
 
@@ -2905,7 +2905,7 @@ TODO далее Маэстро спрайт Маэстро в костюме с 
 # fx: none
 -> 06_wake_up
 === 06_vision_japan ===
-# bg: yaponskiy_hram
+# bg: yaponskiy_hram # fx: blackout
 # music: Youkai
 TODO далее Ёкай спрайт Ёкай (голова повёрнута в сторону)
 # fx: none
@@ -2988,7 +2988,7 @@ TODO далее Ёкай спрайт Ёкай (голова повёрнута 
 # fx: none
 -> 06_wake_up
 === 06_wake_up ===
-# bg: bolshoy_zal
+# bg: bolshoy_zal # fx: blackout
 
 Вадим открыл глаза. Над ним склонилась почти вся «Лига Мечтателей».
 
