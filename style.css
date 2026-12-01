@@ -293,7 +293,8 @@ button:focus-visible {
 @media (orientation: landscape) {
   .char {
     width: 40%;
-    height: 92%;
+    /* голова не заходит под верхние кнопки даже у самых высоких спрайтов */
+    height: min(92%, calc(100% - 68px - var(--safe-top)));
     bottom: 0
   }
 }
@@ -302,7 +303,7 @@ button:focus-visible {
 @media (orientation: portrait) and (max-width: 699px) {
   .char:not(.call) {
     width: 96%;
-    height: 102%;
+    height: min(102%, calc(97% - 62px - var(--safe-top)));
     bottom: 3%
   }
 }
@@ -1120,9 +1121,11 @@ button:focus-visible {
      остальное меню занимает около 400px по высоте. Меньше прежнего размера не становится */
   #menu .title .crest {
     width: auto;
-    height: max(clamp(210px, 39vh, 420px), min(clamp(420px, 78vh, 840px), calc(100vh - 400px)));
+    --crest-h: max(clamp(210px, 39vh, 420px), min(clamp(420px, 78vh, 840px), calc(100vh - 450px)));
+    height: var(--crest-h);
     max-width: 78%;
-    margin-bottom: 0
+    /* в самом файле герба внизу пустое поле: подтягиваем название к гербу пропорционально его размеру */
+    margin-bottom: calc(var(--crest-h) * -.04)
   }
 
   #menu .title h1 {
@@ -1134,7 +1137,7 @@ button:focus-visible {
   }
 
   .dossier nav {
-    margin-top: 16px
+    margin-top: clamp(24px, 4vh, 44px)
   }
 }
 
