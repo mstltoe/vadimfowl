@@ -10,12 +10,14 @@
   font-display: swap;
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116
 }
+
 @font-face {
   font-family: Body;
   src: url(fonts/pt-serif-latin-400-normal.woff2) format('woff2');
   font-display: swap;
   unicode-range: U+0000-00FF, U+2010-205F
 }
+
 @font-face {
   font-family: Dossier;
   font-weight: 500;
@@ -23,6 +25,7 @@
   font-display: swap;
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116
 }
+
 @font-face {
   font-family: Dossier;
   font-weight: 500;
@@ -30,6 +33,7 @@
   font-display: swap;
   unicode-range: U+0000-00FF, U+2010-205F
 }
+
 @font-face {
   font-family: Dossier;
   font-weight: 700;
@@ -37,6 +41,7 @@
   font-display: swap;
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116
 }
+
 @font-face {
   font-family: Dossier;
   font-weight: 700;
@@ -44,12 +49,14 @@
   font-display: swap;
   unicode-range: U+0000-00FF, U+2010-205F
 }
+
 @font-face {
   font-family: Terminal;
   src: url(fonts/jetbrains-mono-cyrillic-400-normal.woff2) format('woff2');
   font-display: swap;
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116
 }
+
 @font-face {
   font-family: Terminal;
   src: url(fonts/jetbrains-mono-latin-400-normal.woff2) format('woff2');
@@ -60,12 +67,17 @@
 /* ===== Основа ===== */
 :root {
   --ink: #060B0B;
-  --gold: #2A8B92;            /* бирюзовая линия под названием */
-  --gold-hi: #39D5D7;         /* названия и имена */
+  --gold: #2A8B92;
+  /* бирюзовая линия под названием */
+  --gold-hi: #39D5D7;
+  /* названия и имена */
   --signal: #39D5D7;
-  --paper: #E7CCA9;           /* основной текст */
-  --line: #c29d5f;            /* золотые линии */
-  --line-hi: #d9bd84;         /* значки */
+  --paper: #E7CCA9;
+  /* основной текст */
+  --line: #c29d5f;
+  /* золотые линии */
+  --line-hi: #d9bd84;
+  /* значки */
   --muted: #a9a48f;
   --mono: Terminal, ui-monospace, monospace;
   --serif: Dossier, Georgia, serif;
@@ -74,9 +86,12 @@
   --safe-top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
 }
 
-* { box-sizing: border-box }
+* {
+  box-sizing: border-box
+}
 
-html, body {
+html,
+body {
   margin: 0;
   height: 100%;
   background: var(--ink);
@@ -96,9 +111,17 @@ button {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-button:active, button:focus-visible { border-image-source: var(--frame-button-hot); outline: 0 }
+
+button:active,
+button:focus-visible {
+  border-image-source: var(--frame-button-hot);
+  outline: 0
+}
+
 @media (hover: hover) {
-  button:hover { border-image-source: var(--frame-button-hot) }
+  button:hover {
+    border-image-source: var(--frame-button-hot)
+  }
 }
 
 /* ===== Сцена ===== */
@@ -113,20 +136,57 @@ button:active, button:focus-visible { border-image-source: var(--frame-button-ho
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
 }
-@media (orientation: portrait) and (min-width: 700px) { #stage { max-width: none } }
-@media (orientation: landscape) { #stage { max-width: none } }
-#stage img { -webkit-user-drag: none; pointer-events: none }
 
-#world, #bg, #layers, #chars, #shade { position: absolute; inset: 0 }
+@media (orientation: portrait) and (min-width: 700px) {
+  #stage {
+    max-width: none
+  }
+}
+
+@media (orientation: landscape) {
+  #stage {
+    max-width: none
+  }
+}
+
+#stage img {
+  -webkit-user-drag: none;
+  pointer-events: none
+}
+
+#world,
+#bg,
+#layers,
+#chars,
+#shade {
+  position: absolute;
+  inset: 0
+}
 
 /* эффекты # fx */
-#world { transition: filter .6s }
-#world.blur { filter: blur(7px); transform: scale(1.04) }
-#shade { background: #000; opacity: 0; transition: opacity .6s; pointer-events: none }
-#shade.on { opacity: .55 }
+#world {
+  transition: filter .6s
+}
+
+#world.blur {
+  filter: blur(7px);
+  transform: scale(1.04)
+}
+
+#shade {
+  background: #000;
+  opacity: 0;
+  transition: opacity .6s;
+  pointer-events: none
+}
+
+#shade.on {
+  opacity: .55
+}
 
 /* фон и слои */
-#bg img, #layers img {
+#bg img,
+#layers img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -136,7 +196,10 @@ button:active, button:focus-visible { border-image-source: var(--frame-button-ho
   opacity: 0;
   transition: opacity .8s ease, object-position 1.2s ease-in-out;
 }
-#bg img[data-gone] { transition: opacity .6s ease .35s }
+
+#bg img[data-gone] {
+  transition: opacity .6s ease .35s
+}
 
 /* персонажи */
 .char {
@@ -148,13 +211,24 @@ button:active, button:focus-visible { border-image-source: var(--frame-button-ho
   opacity: 0;
   transition: opacity .6s ease, left .7s ease-in-out;
 }
+
 @media (orientation: landscape) {
-  .char { width: 40%; height: 92%; bottom: 0 }
+  .char {
+    width: 40%;
+    height: 92%;
+    bottom: 0
+  }
 }
+
 /* телефон: height — крупность, bottom — насколько фигура поднята */
 @media (orientation: portrait) and (max-width: 699px) {
-  .char:not(.call) { width: 96%; height: 102%; bottom: 3% }
+  .char:not(.call) {
+    width: 96%;
+    height: 102%;
+    bottom: 3%
+  }
 }
+
 .char img {
   position: absolute;
   inset: 0;
@@ -165,8 +239,20 @@ button:active, button:focus-visible { border-image-source: var(--frame-button-ho
   opacity: 0;
   transition: opacity .5s ease;
 }
-#bg img.show, #layers img.show, .char.show, .char img.show { opacity: 1 }
-.char img.show.leaving { opacity: 0; transition: opacity .45s ease .2s }   /* старая эмоция */
+
+#bg img.show,
+#layers img.show,
+.char.show,
+.char img.show {
+  opacity: 1
+}
+
+.char img.show.leaving {
+  opacity: 0;
+  transition: opacity .45s ease .2s
+}
+
+/* старая эмоция */
 
 /* звонки: квадрат над окном реплики, размеры считает player.js */
 .char.call {
@@ -178,7 +264,8 @@ button:active, button:focus-visible { border-image-source: var(--frame-button-ho
 
 /* ===== Окно реплики ===== */
 #box {
-  --bw: 20px;                 /* толщина рамки */
+  --bw: 20px;
+  /* толщина рамки */
   position: absolute;
   display: flex;
   left: 8px;
@@ -191,21 +278,46 @@ button:active, button:focus-visible { border-image-source: var(--frame-button-ho
   border-width: var(--bw);
   filter: drop-shadow(0 4px 12px rgba(0, 0, 0, .4));
 }
+
 @media (max-height: 700px) {
-  #box { --bw: 14px; max-height: 68% }
+  #box {
+    --bw: 14px;
+    max-height: 68%
+  }
 }
+
 @media (orientation: landscape) {
-  #box { max-height: 72% }
+  #box {
+    max-height: 72%
+  }
 }
-@media (orientation: landscape), (min-width: 700px) {
-  #box { left: 0; right: 0; margin-inline: auto; width: min(920px, 90%); bottom: max(12px, 6%) }
+
+@media (orientation: landscape),
+(min-width: 700px) {
+  #box {
+    left: 0;
+    right: 0;
+    margin-inline: auto;
+    width: min(920px, 90%);
+    bottom: max(12px, 6%)
+  }
 }
+
 @media (orientation: portrait) and (max-width: 699px) and (max-height: 700px) {
-  #box { --bw: 12px; max-height: 70% }
+  #box {
+    --bw: 12px;
+    max-height: 70%
+  }
 }
+
 @media (max-width: 699px) {
-  #box { left: 10px; right: 10px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)) }
+  #box {
+    left: 10px;
+    right: 10px;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px))
+  }
 }
+
 /* текстура точками */
 #box::before {
   content: "";
@@ -218,10 +330,29 @@ button:active, button:focus-visible { border-image-source: var(--frame-button-ho
   clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px);
 }
 
-#panel { flex: 1; min-height: 0; overflow: auto }
-@media (max-height: 500px) { #panel { padding: 6px 0 2px } }
-@media (min-width: 700px) and (min-height: 501px) { #panel { padding: 8px 4px 4px } }
-@media (max-width: 699px) { #panel { padding: 2px 0 0 } }
+#panel {
+  flex: 1;
+  min-height: 0;
+  overflow: auto
+}
+
+@media (max-height: 500px) {
+  #panel {
+    padding: 6px 0 2px
+  }
+}
+
+@media (min-width: 700px) and (min-height: 501px) {
+  #panel {
+    padding: 8px 4px 4px
+  }
+}
+
+@media (max-width: 699px) {
+  #panel {
+    padding: 2px 0 0
+  }
+}
 
 /* имя говорящего и черта с ромбом */
 #name {
@@ -237,27 +368,94 @@ button:active, button:focus-visible { border-image-source: var(--frame-button-ho
     var(--diamond) left bottom/9px 9px no-repeat,
     linear-gradient(90deg, var(--line), transparent) 14px calc(100% - 4px)/calc(100% - 14px) 1px no-repeat;
 }
-#name:empty { display: none }
-@media (max-height: 700px) { #name { font-size: 22px } }
-@media (orientation: portrait) and (min-width: 700px) { #name { font-size: 30px } }
-@media (max-width: 699px), (max-height: 500px) {
-  #name { margin-left: 8px; max-width: calc(100% - 16px) }
-}
-@media (min-width: 700px) and (min-height: 501px) {
-  #name { margin-left: 14px; max-width: calc(100% - 28px) }
-}
-@media (max-width: 699px) { #name { font-size: 21px; padding-bottom: 12px; margin-bottom: 8px } }
 
-#text { margin: 0; font: 400 19px/1.4 var(--body) }
-@media (max-height: 700px) { #text { font-size: 18px } }
-@media (orientation: portrait) and (min-width: 700px) { #text { font-size: 25px } }
-@media (max-width: 699px), (max-height: 500px) { #text { padding: 0 8px } }
-@media (min-width: 700px) and (min-height: 501px) { #text { padding: 0 14px } }
-@media (max-width: 699px) { #text { font-size: 17px; line-height: 1.38 } }
+#name:empty {
+  display: none
+}
+
+@media (max-height: 700px) {
+  #name {
+    font-size: 22px
+  }
+}
+
+@media (orientation: portrait) and (min-width: 700px) {
+  #name {
+    font-size: 30px
+  }
+}
+
+@media (max-width: 699px),
+(max-height: 500px) {
+  #name {
+    margin-left: 8px;
+    max-width: calc(100% - 16px)
+  }
+}
+
+@media (min-width: 700px) and (min-height: 501px) {
+  #name {
+    margin-left: 14px;
+    max-width: calc(100% - 28px)
+  }
+}
+
+@media (max-width: 699px) {
+  #name {
+    font-size: 21px;
+    padding-bottom: 12px;
+    margin-bottom: 8px
+  }
+}
+
+#text {
+  margin: 0;
+  font: 400 19px/1.4 var(--body)
+}
+
+@media (max-height: 700px) {
+  #text {
+    font-size: 18px
+  }
+}
+
+@media (orientation: portrait) and (min-width: 700px) {
+  #text {
+    font-size: 25px
+  }
+}
+
+@media (max-width: 699px),
+(max-height: 500px) {
+  #text {
+    padding: 0 8px
+  }
+}
+
+@media (min-width: 700px) and (min-height: 501px) {
+  #text {
+    padding: 0 14px
+  }
+}
+
+@media (max-width: 699px) {
+  #text {
+    font-size: 17px;
+    line-height: 1.38
+  }
+}
 
 /* варианты выбора */
-#choices { counter-reset: option }
-#choices:not(:empty) { margin-top: 10px; padding-top: 2px; border-top: 1px solid rgba(194, 157, 95, .35) }
+#choices {
+  counter-reset: option
+}
+
+#choices:not(:empty) {
+  margin-top: 10px;
+  padding-top: 2px;
+  border-top: 1px solid rgba(194, 157, 95, .35)
+}
+
 #choices button {
   counter-increment: option;
   display: grid;
@@ -273,15 +471,32 @@ button:active, button:focus-visible { border-image-source: var(--frame-button-ho
   border-width: 11px;
   border-image-width: 13px;
 }
+
 @media (max-height: 700px) {
-  #choices button { min-height: 48px; margin-top: 6px; font-size: 16.5px; border-width: 9px }
+  #choices button {
+    min-height: 48px;
+    margin-top: 6px;
+    font-size: 16.5px;
+    border-width: 9px
+  }
 }
+
 @media (orientation: portrait) and (min-width: 700px) {
-  #choices button { font-size: 22px; min-height: 68px }
+  #choices button {
+    font-size: 22px;
+    min-height: 68px
+  }
 }
+
 @media (max-width: 699px) {
-  #choices button { font-size: 16px; min-height: 44px; padding-top: 2px; padding-bottom: 2px }
+  #choices button {
+    font-size: 16px;
+    min-height: 44px;
+    padding-top: 2px;
+    padding-bottom: 2px
+  }
 }
+
 #choices button::before {
   content: counter(option, decimal-leading-zero);
   font: 14px var(--mono);
@@ -289,9 +504,22 @@ button:active, button:focus-visible { border-image-source: var(--frame-button-ho
   border-right: 1px solid rgba(194, 157, 95, .55);
   padding: 3px 0;
 }
-#choices button::after { content: "›"; font: 26px/1 var(--serif); color: var(--line-hi) }
-#choices button.plain { display: block; text-align: center }
-#choices button.plain::before, #choices button.plain::after { content: none }
+
+#choices button::after {
+  content: "›";
+  font: 26px/1 var(--serif);
+  color: var(--line-hi)
+}
+
+#choices button.plain {
+  display: block;
+  text-align: center
+}
+
+#choices button.plain::before,
+#choices button.plain::after {
+  content: none
+}
 
 /* ===== Уведомления (# toast) ===== */
 #toasts {
@@ -305,9 +533,17 @@ button:active, button:focus-visible { border-image-source: var(--frame-button-ho
   gap: 8px;
   pointer-events: none;
 }
-@media (orientation: landscape), (min-width: 700px) {
-  #toasts { left: 0; right: 0; margin-inline: auto; width: min(420px, 90%) }
+
+@media (orientation: landscape),
+(min-width: 700px) {
+  #toasts {
+    left: 0;
+    right: 0;
+    margin-inline: auto;
+    width: min(420px, 90%)
+  }
 }
+
 #toasts div {
   border: 12px solid transparent;
   border-image: var(--frame-panel) 26 fill / 14px;
@@ -317,6 +553,7 @@ button:active, button:focus-visible { border-image-source: var(--frame-button-ho
   text-align: center;
   animation: toast 3s both;
 }
+
 #toasts div::before {
   content: "◆ Данные получены ◆";
   display: block;
@@ -326,14 +563,28 @@ button:active, button:focus-visible { border-image-source: var(--frame-button-ho
   letter-spacing: .16em;
   color: var(--line-hi);
 }
+
 @keyframes toast {
-  0% { opacity: 0; transform: translateY(-12px) }
-  10%, 85% { opacity: 1; transform: none }
-  100% { opacity: 0 }
+  0% {
+    opacity: 0;
+    transform: translateY(-12px)
+  }
+
+  10%,
+  85% {
+    opacity: 1;
+    transform: none
+  }
+
+  100% {
+    opacity: 0
+  }
 }
 
 /* ===== Кнопки поверх сцены: меню, полный экран, звук ===== */
-#home, #full, #mute {
+#home,
+#full,
+#mute {
   position: absolute;
   top: calc(20px + var(--safe-top));
   display: flex;
@@ -348,15 +599,42 @@ button:active, button:focus-visible { border-image-source: var(--frame-button-ho
   border-image-width: 10px;
   border-image-source: var(--frame-button-ghost);
 }
-#home:hover, #full:hover, #mute:hover { border-image-source: var(--frame-button-hot) }
-#home { left: 22px; width: 100px; justify-content: center }
-#full { left: 22px; z-index: 5 }
-#full[hidden] { display: none }
-#mute { right: 22px }
-#stage:has(#menu[hidden]) #full { left: 130px }      /* в игре — правее «Меню» */
+
+#home:hover,
+#full:hover,
+#mute:hover {
+  border-image-source: var(--frame-button-hot)
+}
+
+#home {
+  left: 22px;
+  width: 100px;
+  justify-content: center
+}
+
+#full {
+  left: 22px;
+  z-index: 5
+}
+
+#full[hidden] {
+  display: none
+}
+
+#mute {
+  right: 22px
+}
+
+#stage:has(#menu[hidden]) #full {
+  left: 130px
+}
+
+/* в игре — правее «Меню» */
 
 /* значки */
-#home::before, #full::before, #mute::before {
+#home::before,
+#full::before,
+#mute::before {
   content: "";
   width: 16px;
   height: 16px;
@@ -364,23 +642,75 @@ button:active, button:focus-visible { border-image-source: var(--frame-button-ho
   -webkit-mask: var(--icon) center/contain no-repeat;
   mask: var(--icon) center/contain no-repeat;
 }
-#home::before { --icon: var(--icon-home) }
-#full::before { --icon: var(--icon-fullscreen) }
-#full[data-on="1"]::before { --icon: var(--icon-fullscreen-exit) }
-#mute::before { --icon: var(--icon-sound) }
-#mute[data-level="high"]::before { --icon: var(--icon-sound-high) }
-#mute[data-level="low"]::before { --icon: var(--icon-sound-low) }
-#mute[data-level="off"]::before { --icon: var(--icon-sound-off) }
+
+#home::before {
+  --icon: var(--icon-home)
+}
+
+#full::before {
+  --icon: var(--icon-fullscreen)
+}
+
+#full[data-on="1"]::before {
+  --icon: var(--icon-fullscreen-exit)
+}
+
+#mute::before {
+  --icon: var(--icon-sound)
+}
+
+#mute[data-level="high"]::before {
+  --icon: var(--icon-sound-high)
+}
+
+#mute[data-level="low"]::before {
+  --icon: var(--icon-sound-low)
+}
+
+#mute[data-level="off"]::before {
+  --icon: var(--icon-sound-off)
+}
 
 /* узкий экран: только значки */
 @media (max-width: 699px) {
-  #home, #full, #mute { font-size: 0; gap: 0; width: 44px; height: 44px; justify-content: center }
-  #home, #mute { padding: 0 }
-  #home { left: 12px }
-  #mute { right: 12px }
-  #home, #mute { top: calc(12px + var(--safe-top)) }
-  #stage:has(#menu:not([hidden])) #full { left: 10px; top: calc(10px + var(--safe-top)) }
-  #stage:has(#menu[hidden]) #full { left: 64px; top: calc(12px + var(--safe-top)) }
+
+  #home,
+  #full,
+  #mute {
+    font-size: 0;
+    gap: 0;
+    width: 44px;
+    height: 44px;
+    justify-content: center
+  }
+
+  #home,
+  #mute {
+    padding: 0
+  }
+
+  #home {
+    left: 12px
+  }
+
+  #mute {
+    right: 12px
+  }
+
+  #home,
+  #mute {
+    top: calc(12px + var(--safe-top))
+  }
+
+  #stage:has(#menu:not([hidden])) #full {
+    left: 10px;
+    top: calc(10px + var(--safe-top))
+  }
+
+  #stage:has(#menu[hidden]) #full {
+    left: 64px;
+    top: calc(12px + var(--safe-top))
+  }
 }
 
 /* панель громкости (только компьютер) */
@@ -398,8 +728,18 @@ button:active, button:focus-visible { border-image-source: var(--frame-button-ho
   border-image: var(--frame-panel) 26 fill / 14px;
   animation: unfold .18s ease-out;
 }
-#volume[hidden] { display: none }
-#level { width: 100%; margin: 4px 0; accent-color: var(--line); cursor: pointer }
+
+#volume[hidden] {
+  display: none
+}
+
+#level {
+  width: 100%;
+  margin: 4px 0;
+  accent-color: var(--line);
+  cursor: pointer
+}
+
 #off {
   min-height: 36px;
   font: 11px var(--mono);
@@ -408,9 +748,17 @@ button:active, button:focus-visible { border-image-source: var(--frame-button-ho
   border-width: 8px;
   border-image-width: 8px;
 }
+
 @keyframes unfold {
-  from { opacity: 0; transform: translateY(-6px) }
-  to { opacity: 1; transform: none }
+  from {
+    opacity: 0;
+    transform: translateY(-6px)
+  }
+
+  to {
+    opacity: 1;
+    transform: none
+  }
 }
 
 /* ===== Показ предмета (# item) ===== */
@@ -424,7 +772,11 @@ button:active, button:focus-visible { border-image-source: var(--frame-button-ho
   background: rgba(6, 11, 11, .82);
   animation: appear .35s ease;
 }
-#item[hidden] { display: none }
+
+#item[hidden] {
+  display: none
+}
+
 #item .card {
   margin: auto;
   width: min(460px, 100%);
@@ -437,8 +789,19 @@ button:active, button:focus-visible { border-image-source: var(--frame-button-ho
   border: 20px solid transparent;
   border-image: var(--frame-panel) 26 fill / 20px;
 }
-#item img { max-width: 100%; height: min(260px, 36vh); object-fit: contain }
-#item p { margin: 0; padding: 14px 18px 18px; font: 400 21px/1.45 var(--body) }
+
+#item img {
+  max-width: 100%;
+  height: min(260px, 36vh);
+  object-fit: contain
+}
+
+#item p {
+  margin: 0;
+  padding: 14px 18px 18px;
+  font: 400 21px/1.45 var(--body)
+}
+
 #item button {
   min-width: min(260px, 100%);
   min-height: 60px;
@@ -446,12 +809,33 @@ button:active, button:focus-visible { border-image-source: var(--frame-button-ho
   color: var(--paper);
   border-image-source: var(--frame-button-hot);
 }
+
 @media (max-height: 700px) {
-  #item .card { gap: 6px; padding: 12px 6px 8px }
-  #item p { font-size: 19px; padding: 8px 14px 10px }
-  #item button { min-height: 52px; font-size: 21px }
+  #item .card {
+    gap: 6px;
+    padding: 12px 6px 8px
+  }
+
+  #item p {
+    font-size: 19px;
+    padding: 8px 14px 10px
+  }
+
+  #item button {
+    min-height: 52px;
+    font-size: 21px
+  }
 }
-@keyframes appear { from { opacity: 0 } to { opacity: 1 } }
+
+@keyframes appear {
+  from {
+    opacity: 0
+  }
+
+  to {
+    opacity: 1
+  }
+}
 
 /* ===== Главное меню ===== */
 #menu {
@@ -465,7 +849,11 @@ button:active, button:focus-visible { border-image-source: var(--frame-button-ho
     url(ui/cover.jpg) center/cover,
     radial-gradient(circle at 50% 38%, #174247, var(--ink) 75%);
 }
-#menu[hidden], #continue[hidden] { display: none }
+
+#menu[hidden],
+#continue[hidden] {
+  display: none
+}
 
 .dossier {
   min-height: 100%;
@@ -478,8 +866,19 @@ button:active, button:focus-visible { border-image-source: var(--frame-button-ho
 }
 
 /* служебная строка и гриф */
-.dossier header { font: 11px/1.5 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted) }
-@media (min-width: 600px) { .dossier header { padding-top: 10px } }
+.dossier header {
+  font: 11px/1.5 var(--mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted)
+}
+
+@media (min-width: 600px) {
+  .dossier header {
+    padding-top: 10px
+  }
+}
+
 .dossier small {
   margin-top: 10px;
   padding: 6px 12px;
@@ -489,21 +888,65 @@ button:active, button:focus-visible { border-image-source: var(--frame-button-ho
   text-transform: uppercase;
   color: #BDAE94;
 }
-.dossier em { font-style: normal; color: var(--signal) }
+
+.dossier em {
+  font-style: normal;
+  color: var(--signal)
+}
+
 @media (orientation: landscape) and (max-height: 500px) {
-  .dossier header, .dossier small { display: none }
+
+  .dossier header,
+  .dossier small {
+    display: none
+  }
 }
 
 /* герб и название */
-.title { margin: auto 0; padding: 16px 0; display: flex; flex-direction: column; align-items: center }
-@media (orientation: portrait) and (min-width: 700px) { .dossier .title { zoom: 1.35 } }
-@media (orientation: landscape) and (max-height: 500px) { .title { padding: 4px 0 } }
+.title {
+  margin: auto 0;
+  padding: 16px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center
+}
 
-.dossier .crest { width: min(270px, 78%, 36vh); height: auto; object-fit: contain; margin-bottom: 10px }
-@media (max-height: 580px) { .dossier .crest { display: none } }
+@media (orientation: portrait) and (min-width: 700px) {
+  .dossier .title {
+    zoom: 1.35
+  }
+}
 
-#menu h1 { margin: 0; font: 700 clamp(46px, 15vw, 60px)/1 var(--serif); color: var(--gold-hi) }
-@media (orientation: landscape) and (max-height: 500px) { #menu h1 { font-size: 38px } }
+@media (orientation: landscape) and (max-height: 500px) {
+  .title {
+    padding: 4px 0
+  }
+}
+
+.dossier .crest {
+  width: min(270px, 78%, 36vh);
+  height: auto;
+  object-fit: contain;
+  margin-bottom: 10px
+}
+
+@media (max-height: 580px) {
+  .dossier .crest {
+    display: none
+  }
+}
+
+#menu h1 {
+  margin: 0;
+  font: 700 clamp(46px, 15vw, 60px)/1 var(--serif);
+  color: var(--gold-hi)
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  #menu h1 {
+    font-size: 38px
+  }
+}
 
 #menu .sub {
   margin: 14px 0 0;
@@ -516,24 +959,80 @@ button:active, button:focus-visible { border-image-source: var(--frame-button-ho
 }
 
 /* кнопки меню: главная — «Продолжить», а без сохранения — «Начать» */
-.dossier nav { width: min(300px, 100%); display: flex; flex-direction: column; gap: 10px }
-@media (orientation: portrait) and (min-width: 700px) { .dossier nav { width: 380px } }
-@media (orientation: landscape) { .dossier nav { width: min(340px, 100%) } }
-.dossier button { min-height: 54px; font: 700 21px/1.2 var(--serif); color: var(--paper) }
-#continue:not([hidden]), #continue[hidden] + #new { border-image-source: var(--frame-button-hot); color: var(--paper) }
-#continue:not([hidden]) + #new { font-size: 18px; min-height: 48px; color: var(--paper); border-image-source: var(--frame-button) }
-@media (orientation: landscape) and (max-height: 500px) {
-  .dossier button, #continue:not([hidden]) + #new { min-height: 40px }
+.dossier nav {
+  width: min(300px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 10px
 }
-#error:empty { display: none }
+
+@media (orientation: portrait) and (min-width: 700px) {
+  .dossier nav {
+    width: 380px
+  }
+}
+
+@media (orientation: landscape) {
+  .dossier nav {
+    width: min(340px, 100%)
+  }
+}
+
+.dossier button {
+  min-height: 54px;
+  font: 700 21px/1.2 var(--serif);
+  color: var(--paper)
+}
+
+#continue:not([hidden]),
+#continue[hidden]+#new {
+  border-image-source: var(--frame-button-hot);
+  color: var(--paper)
+}
+
+#continue:not([hidden])+#new {
+  font-size: 18px;
+  min-height: 48px;
+  color: var(--paper);
+  border-image-source: var(--frame-button)
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+
+  .dossier button,
+  #continue:not([hidden])+#new {
+    min-height: 40px
+  }
+}
+
+#error:empty {
+  display: none
+}
 
 /* размеры меню на высоком горизонтальном экране (компьютер) */
 @media (orientation: landscape) and (min-height: 581px) {
-  #menu .title { padding: 8px 0 0 }
-  #menu .title .crest { width: auto; height: clamp(210px, 39vh, 420px); max-width: 78%; margin-bottom: 0 }
-  #menu .title h1 { font-size: clamp(44px, 7.4vh, 72px) }
-  #menu .title .sub { font-size: clamp(12px, 1.65vh, 16px) }
-  .dossier nav { margin-top: 16px }
+  #menu .title {
+    padding: 8px 0 0
+  }
+
+  #menu .title .crest {
+    width: auto;
+    height: clamp(210px, 39vh, 420px);
+    max-width: 78%;
+    margin-bottom: 0
+  }
+
+  #menu .title h1 {
+    font-size: clamp(44px, 7.4vh, 72px)
+  }
+
+  #menu .title .sub {
+    font-size: clamp(12px, 1.65vh, 16px)
+  }
+
+  .dossier nav {
+    margin-top: 16px
+  }
 }
 
 /* ===== Загрузка и переход между локациями ===== */
@@ -550,14 +1049,54 @@ button:active, button:focus-visible { border-image-source: var(--frame-button-ho
   background: radial-gradient(circle at 50% 42%, #0e2a2d, #060b0b 70%);
   text-align: center;
 }
-#loader[hidden], #skip[hidden] { display: none }
-#loader p { margin: 0; font: 12px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted) }
-#loader .track { width: min(260px, 70%); padding: 3px; border: 1px solid rgba(194, 157, 95, .7) }
-#loader .fill { height: 4px; width: 100%; background: var(--signal); transform-origin: left; transform: scaleX(0); transition: transform .25s }
-#skip { margin-top: 14px }
 
-#veil { position: absolute; inset: 0; z-index: 15; background: #000; opacity: 0; visibility: hidden; transition: opacity .7s, visibility 0s .7s }
-#veil.on { opacity: 1; visibility: visible; transition: opacity .5s }
+#loader[hidden],
+#skip[hidden] {
+  display: none
+}
+
+#loader p {
+  margin: 0;
+  font: 12px var(--mono);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--muted)
+}
+
+#loader .track {
+  width: min(260px, 70%);
+  padding: 3px;
+  border: 1px solid rgba(194, 157, 95, .7)
+}
+
+#loader .fill {
+  height: 4px;
+  width: 100%;
+  background: var(--signal);
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform .25s
+}
+
+#skip {
+  margin-top: 14px
+}
+
+#veil {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  background: #000;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .7s, visibility 0s .7s
+}
+
+#veil.on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .5s
+}
 
 /* ===== Ресурсы: рамки, значки, узоры (SVG прямо в стиле) ===== */
 :root {
