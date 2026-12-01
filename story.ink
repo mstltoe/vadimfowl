@@ -763,6 +763,7 @@ TODO слева начало Вадим
 «С начала дождя. Крыльцо пустое. Следы проявляются на коврике ровно в 23:56. Сам глянь, мне это совсем не нравится».
 
 # bg: zapis_kamery_NO_FOOTPRINTS # fx: blackout
+# fx: rec
 # sfx: zvuk_dojdya
 # music: Without_an_Alibi
 
@@ -836,6 +837,7 @@ TODO слева начало Вадим
 
 # layer: babochka off
 # bg: biblioteka # fx: blackout
+# fx: none
 
 Вадим повернулся к столу и подвинул пуговицу поближе.
 

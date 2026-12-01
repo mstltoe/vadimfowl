@@ -43,7 +43,7 @@ const store = {
   get() { try { return JSON.parse(localStorage.getItem(SAVE)); } catch { return null; } },
   set(v) { try { localStorage.setItem(SAVE, JSON.stringify(v)); } catch {} }
 };
-const empty = () => ({ bg: '', cam: 50, layers: [], chars: {}, fx: [], music: '', name: '', text: '' });
+const empty = () => ({ bg: '', cam: 50, layers: [], chars: {}, fx: [], particles: false, music: '', name: '', text: '' });
 
 const wait = ms => new Promise(done => setTimeout(done, ms));
 
@@ -75,8 +75,9 @@ function applyTag(tag) {
       break;
     case 'fx':
       if (a === 'blackout') blackout = Math.max(1, +b || 1.2);   // # fx: blackout [секунды темноты], не сохраняется
-      else scene.fx = a === 'none' ? [] : args;
+      else scene.fx = a === 'none' ? [] : args;   // blur, dark, rec — в любом сочетании
       break;
+    case 'particles': scene.particles = a !== 'off'; break;   // # particles: on / off — пылинки, не зависят от fx
     case 'music': scene.music = a === 'stop' ? '' : a; break;
     case 'item': {                        // # item: файл ; подпись ; текст кнопки
       const [file, text = '', action] = rest.join(':').split(';').map(s => s.trim());
@@ -157,6 +158,7 @@ function placeCalls() {
   const size = Math.max(80, Math.min(stage.clientWidth * .6, 440, top - 72));
   stage.style.setProperty('--call-size', size + 'px');
   stage.style.setProperty('--call-bottom', stage.clientHeight - top + 8 + 'px');
+  stage.style.setProperty('--box-gap', stage.clientHeight - top + 12 + 'px');   // рамка REC кончается над окном реплики
 }
 new ResizeObserver(placeCalls).observe($('box'));
 new ResizeObserver(placeCalls).observe($('stage'));
@@ -191,6 +193,77 @@ function syncChars() {
 }
 
 
+// ========== Сцена: пылинки (# particles) ==========
+
+// Бледные пылинки медленно плывут поверх фона и персонажей, под окном реплики и кнопками.
+// Рисуются на холсте #dust; пока эффект выключен, анимация не крутится.
+const dust = (() => {
+  const canvas = $('dust'), ctx = canvas.getContext('2d');
+  const DENSITY = 1 / 22000, MIN = 14, MAX = 60;   // пылинок на квадратный пиксель экрана
+  const rand = (a, b) => a + Math.random() * (b - a);
+  let w = 0, h = 0, list = [], frame = 0, last = 0, on = false, stopping;
+
+  // мягкая точка рисуется один раз, дальше только копируется
+  const sprite = document.createElement('canvas');
+  sprite.width = sprite.height = 32;
+  {
+    const g = sprite.getContext('2d'), grad = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+    grad.addColorStop(0, 'rgba(238,234,224,1)');
+    grad.addColorStop(.3, 'rgba(238,234,224,.6)');
+    grad.addColorStop(1, 'rgba(238,234,224,0)');
+    g.fillStyle = grad; g.fillRect(0, 0, 32, 32);
+  }
+
+  const make = () => ({
+    x: rand(0, w), y: rand(0, h),
+    r: rand(1, 3.2),                        // размер; крупные — как будто не в фокусе, поэтому бледнее
+    vx: rand(-5, 5), vy: rand(-4, 3),       // пикселей в секунду
+    a: 0, phase: rand(0, 6.3), speed: rand(.15, .5)
+  });
+
+  function resize() {
+    const stage = $('stage'), dpr = Math.min(2, devicePixelRatio || 1);
+    w = stage.clientWidth; h = stage.clientHeight;
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = Math.round(Math.min(MAX, Math.max(MIN, w * h * DENSITY)));
+    while (list.length < count) { const p = make(); p.a = rand(.12, .38) / (p.r > 2.4 ? 1.6 : 1); list.push(p); }
+    list.length = count;
+  }
+
+  function tick(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    const t = now / 1000;
+    ctx.clearRect(0, 0, w, h);
+    for (const p of list) {
+      // ровный дрейф плюс лёгкое покачивание
+      p.x += (p.vx + Math.sin(t * p.speed + p.phase) * 4) * dt;
+      p.y += (p.vy + Math.cos(t * p.speed * .8 + p.phase) * 3) * dt;
+      const m = p.r * 2;
+      if (p.x < -m) p.x += w + 2 * m; else if (p.x > w + m) p.x -= w + 2 * m;
+      if (p.y < -m) p.y += h + 2 * m; else if (p.y > h + m) p.y -= h + 2 * m;
+      ctx.globalAlpha = p.a * (.6 + .4 * Math.sin(t * p.speed * 2 + p.phase));   // мерцание
+      ctx.drawImage(sprite, p.x - m, p.y - m, m * 2, m * 2);
+    }
+    frame = requestAnimationFrame(tick);
+  }
+
+  new ResizeObserver(() => { if (frame) resize(); }).observe($('stage'));
+
+  return {
+    set(next) {
+      if (next === on) return;
+      on = next;
+      canvas.classList.toggle('on', on);
+      clearTimeout(stopping);
+      if (on && !frame) { resize(); last = performance.now(); frame = requestAnimationFrame(tick); }
+      // выключение: холст гаснет, потом анимация останавливается
+      if (!on) stopping = setTimeout(() => { cancelAnimationFrame(frame); frame = 0; ctx.clearRect(0, 0, w, h); }, 1500);
+    }
+  };
+})();
+
+
 // ========== Сцена: окно реплики, предмет, уведомления, затемнение ==========
 
 function render() {
@@ -200,6 +273,8 @@ function render() {
   syncChars();
   $('world').classList.toggle('blur', scene.fx.includes('blur'));
   $('shade').classList.toggle('on', scene.fx.includes('dark'));
+  $('rec').classList.toggle('on', scene.fx.includes('rec'));
+  dust.set(!!scene.particles);
   $('name').textContent = scene.name;
   $('text').textContent = scene.text;
   $('choices').replaceChildren(...story.currentChoices.map(choice => button(choice.text, () => {
@@ -424,6 +499,7 @@ $('home').onclick = () => {
   sounds.forEach(s => s.pause());
   sounds.clear();
   openVolume(false);
+  dust.set(false);                        // под меню пылинки не нужны; вернутся при продолжении
   showMenu();
 };
 
