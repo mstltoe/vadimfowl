@@ -24,6 +24,7 @@ VAR Sofi = 0 //Софи
 
 # bg: montazhnaya
 # music: Midnight_Detective
+# particles: on
 
 Особняк спал — по крайней мере, официально.
 
@@ -762,6 +763,7 @@ TODO слева начало Вадим
 
 «С начала дождя. Крыльцо пустое. Следы проявляются на коврике ровно в 23:56. Сам глянь, мне это совсем не нравится».
 
+# particles: off
 # bg: zapis_kamery_NO_FOOTPRINTS
 # sfx: zvuk_dojdya
 # music: Without_an_Alibi
