@@ -6,8 +6,9 @@
 
 // ========== Настройки и состояние ==========
 
+// --- Что можно менять без чтения остального кода ---
 const SAVE = 'novel-save-v2';           // сменить после правок сценария, если старые сохранения ломаются
-const $ = id => document.getElementById(id);
+const DARK = 1.2;                       // сколько секунд держится темнота при смене фона
 
 // где стоят персонажи
 const POS = { left: 25, center: 50, right: 75 };   // центр персонажа, % ширины экрана
@@ -25,14 +26,23 @@ const STAT_ICONS = {
 // место по умолчанию: имена с этих начал слева (все Вадимы), остальные справа
 const LEFT_SIDE = ['primdominus', 'vadim'];
 const homeOf = name => LEFT_SIDE.some(start => name.startsWith(start)) ? POS.left : POS.right;
+// в каких форматах искать картинки: по порядку, первый найденный побеждает
+const FORMATS = { bg: ['webp', 'jpg', 'png'], layer: ['webp', 'png'], char: ['webp', 'png'], zvonok: ['webp', 'png'], item: ['webp', 'png'] };
+
+// --- Служебное ---
+const $ = id => document.getElementById(id);
+// времена анимаций заданы в style.css (--t-*), чтобы не расходились с переходами
+const cssTime = (name, fallback) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)) * 1000 || fallback;
+const T = {
+  veilIn: cssTime('--t-veil-in', 500), veilOut: cssTime('--t-veil-out', 700),
+  toast: cssTime('--t-toast', 3000), gone: cssTime('--t-gone', 1000), leave: cssTime('--t-leave', 750),
+};
 
 // игра
 let story, source, scene;
 let desktop = false;
 let blackout = 0, busy = false;    // затемнение между локациями
-const DARK = 1.2;                  // сколько секунд держится темнота при смене фона
 let toasts = [];                   // уведомления текущей реплики
-const FADE_IN = 500, FADE_OUT = 700;
 
 // звук
 const music = new Audio(); music.loop = true;
@@ -53,43 +63,44 @@ const wait = ms => new Promise(done => setTimeout(done, ms));
 
 const num = (v, table, def) => v === undefined ? def : table[v] ?? (Number.isFinite(+v) ? +v : def);
 
+// Обработчики тегов. Каждый получает: a, b, c — первые три слова, args — все слова, rest — сырой текст после «:».
+const TAGS = {
+  // # bg: имя [секунды темноты | cut]
+  bg({ a, b }) {
+    if (scene.bg === a) return;
+    // новая локация: экран гаснет, персонажи прошлой сцены уходят. cut — смена без затемнения
+    scene.bg = a; scene.layers = []; scene.cam = 50; scene.chars = {};
+    if (b !== 'cut') blackout = Math.max(blackout, num(b, {}, DARK));
+  },
+  cam: ({ a }) => { scene.cam = num(a, CAM, 50); },
+  layer({ a, b }) {
+    scene.layers = scene.layers.filter(n => n !== a);
+    if (b !== 'off') scene.layers.push(a);
+  },
+  // # char: имя эмоция [left|center|right|число] [once]
+  char({ a, b, c, args }) {
+    const pos = c === 'once' ? undefined : c;
+    scene.chars[a] = { mood: b, x: num(pos, POS, scene.chars[a]?.x ?? homeOf(a)), once: args.slice(2).includes('once') };
+  },
+  hide({ a }) { if (a === 'all') scene.chars = {}; else delete scene.chars[a]; },
+  fx({ a, b, args }) {
+    if (a === 'blackout') blackout = num(b, {}, DARK);   // затемнение без смены фона; не сохраняется
+    else scene.fx = a === 'none' ? [] : args;            // blur, dark, rec — в любом сочетании
+  },
+  music: ({ a }) => { scene.music = a === 'stop' ? '' : a; },
+  // # item: файл ; подпись ; текст кнопки
+  item({ rest }) {
+    const [file, text = '', action] = rest.join(':').split(';').map(s => s.trim());
+    scene.item = { file, text, action: action || 'Принять' };
+  },
+  toast: ({ rest }) => { toasts.push(rest.join(':').trim()); },   // уведомление, не сохраняется
+  sfx: ({ a }) => playSfx(a),                                      // разовый звук, в сохранение не пишется
+};
+
 function applyTag(tag) {
   const [key, ...rest] = tag.split(':');
   const args = rest.join(':').trim().split(/\s+/);
-  const [a, b, c] = args;
-  switch (key.trim()) {
-    case 'bg':                            // # bg: имя [секунды темноты | cut]
-      if (scene.bg === a) break;
-      // новая локация: экран гаснет, персонажи прошлой сцены уходят. cut — смена без затемнения
-      scene.bg = a; scene.layers = []; scene.cam = 50; scene.chars = {};
-      if (b !== 'cut') blackout = Math.max(blackout, num(b, {}, DARK));
-      break;
-    case 'cam': scene.cam = num(a, CAM, 50); break;
-    case 'layer':
-      scene.layers = scene.layers.filter(n => n !== a);
-      if (b !== 'off') scene.layers.push(a);
-      break;
-    case 'char': {                        // # char: имя эмоция [left|center|right|число] [once]
-      const pos = c === 'once' ? undefined : c;
-      scene.chars[a] = { mood: b, x: num(pos, POS, scene.chars[a]?.x ?? homeOf(a)), once: args.slice(2).includes('once') };
-      break;
-    }
-    case 'hide':
-      if (a === 'all') scene.chars = {}; else delete scene.chars[a];
-      break;
-    case 'fx':
-      if (a === 'blackout') blackout = num(b, {}, DARK);   // затемнение без смены фона; не сохраняется
-      else scene.fx = a === 'none' ? [] : args;   // blur, dark, rec — в любом сочетании
-      break;
-    case 'music': scene.music = a === 'stop' ? '' : a; break;
-    case 'item': {                        // # item: файл ; подпись ; текст кнопки
-      const [file, text = '', action] = rest.join(':').split(';').map(s => s.trim());
-      scene.item = { file, text, action: action || 'Принять' };
-      break;
-    }
-    case 'toast': toasts.push(rest.join(':').trim()); break;   // уведомление, не сохраняется
-    case 'sfx': playSfx(a); break;        // разовый звук, в сохранение не пишется
-  }
+  TAGS[key.trim()]?.({ a: args[0], b: args[1], c: args[2], args, rest });
 }
 
 
@@ -103,7 +114,7 @@ function reveal(el) {
 function fadeOut(el) {
   el.classList.remove('show');
   el.dataset.gone = '1';
-  setTimeout(() => el.remove(), 1000);
+  setTimeout(() => el.remove(), T.gone);
 }
 const alive = box => [...box.children].filter(el => !el.dataset.gone);
 
@@ -115,7 +126,6 @@ function image(src, key) {
 
 // Адреса картинки по порядку: сначала лёгкий webp, затем остальные форматы.
 // Расширение можно указать прямо в теге (# bg: zal.jpg) — тогда ищется только оно.
-const FORMATS = { bg: ['webp', 'jpg', 'png'], layer: ['webp', 'png'], char: ['webp', 'png'], zvonok: ['webp', 'png'], item: ['webp', 'png'] };
 function imageUrls(folder, name) {
   if (/\.\w+$/.test(name)) return [`assets/${folder}/${name}`];
   // сервер различает регистр букв: если vadim_Uhmilka нет, пробуем vadim_uhmilka
@@ -190,7 +200,7 @@ function syncChars() {
     el.append(img);
     // старая эмоция растворяется, пока проявляется новая
     old.forEach(o => o.classList.add('leaving'));
-    setTimeout(() => old.forEach(o => o.remove()), 750);
+    setTimeout(() => old.forEach(o => o.remove()), T.leave);
   }
 }
 
@@ -272,7 +282,7 @@ function toast(message) {
     el.append(row);
   }
   $('toasts').append(el);
-  setTimeout(() => el.remove(), 3000);
+  setTimeout(() => el.remove(), T.toast);
 }
 
 // новый фон загрузился (или не нашёлся); дольше limit не ждём, чтобы экран не завис в темноте
@@ -287,11 +297,11 @@ async function throughDark(seconds, change) {
   busy = true;
   $('box').inert = true;                    // старые кнопки выбора нельзя нажать и с клавиатуры
   $('veil').classList.add('on');
-  await wait(FADE_IN);
+  await wait(T.veilIn);
   change();
   await Promise.all([wait(seconds * 1000), bgReady(3000)]);
   $('veil').classList.remove('on');
-  await wait(FADE_OUT);
+  await wait(T.veilOut);
   $('box').inert = false;
   busy = false;
 }
