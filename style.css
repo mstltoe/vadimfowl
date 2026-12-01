@@ -20,16 +20,16 @@
 
 @font-face {
   font-family: Dossier;
-  font-weight: 500;
-  src: url(fonts/cormorant-garamond-cyrillic-500-normal.woff2) format('woff2');
+  font-weight: 400;
+  src: url(fonts/philosopher-cyrillic-400-normal.woff2) format('woff2');
   font-display: swap;
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116
 }
 
 @font-face {
   font-family: Dossier;
-  font-weight: 500;
-  src: url(fonts/cormorant-garamond-latin-500-normal.woff2) format('woff2');
+  font-weight: 400;
+  src: url(fonts/philosopher-latin-400-normal.woff2) format('woff2');
   font-display: swap;
   unicode-range: U+0000-00FF, U+2010-205F
 }
@@ -37,7 +37,7 @@
 @font-face {
   font-family: Dossier;
   font-weight: 700;
-  src: url(fonts/cormorant-garamond-cyrillic-700-normal.woff2) format('woff2');
+  src: url(fonts/philosopher-cyrillic-700-normal.woff2) format('woff2');
   font-display: swap;
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116
 }
@@ -45,7 +45,7 @@
 @font-face {
   font-family: Dossier;
   font-weight: 700;
-  src: url(fonts/cormorant-garamond-latin-700-normal.woff2) format('woff2');
+  src: url(fonts/philosopher-latin-700-normal.woff2) format('woff2');
   font-display: swap;
   unicode-range: U+0000-00FF, U+2010-205F
 }
@@ -84,6 +84,7 @@
   --body: Body, Georgia, serif;
   /* отступ от системных кнопок Telegram */
   --safe-top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
+  --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px));
 }
 
 * {
@@ -96,13 +97,13 @@ body {
   height: 100%;
   background: var(--ink);
   color: var(--paper);
-  font: 500 17px/1.4 var(--serif);
+  font: 400 17px/1.4 var(--serif);
 }
 
 /* ===== Кнопки: общий вид ===== */
 button {
   color: var(--paper);
-  font: 500 19px/1.2 var(--serif);
+  font: 400 19px/1.2 var(--serif);
   background: none;
   border: 14px solid transparent;
   border-image: var(--frame-button) 20 fill / 14px;
@@ -184,23 +185,9 @@ button:focus-visible {
   opacity: .55
 }
 
-/* пылинки # particles: холст рисует player.js; лежит над фоном и персонажами, под окном реплики */
-#dust {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 1.2s
-}
-
-#dust.on {
-  opacity: 1
-}
-
 /* # fx: rec — уголки видоискателя и мигающая точка REC.
-   Рамка занимает видимую часть сцены: от кнопок сверху до окна реплики (--box-gap считает player.js) */
+   Рамка снимает весь кадр: идёт по краям экрана (фон заполняет его целиком), сверху — под кнопками.
+   Окно реплики лежит поверх кадра и рамку не ограничивает. */
 #rec {
   --c: rgba(255, 255, 255, .85);
   --arm: clamp(22px, 6vmin, 48px);
@@ -208,10 +195,10 @@ button:focus-visible {
   top: calc(76px + var(--safe-top));
   left: 16px;
   right: 16px;
-  bottom: var(--box-gap, 30%);
+  bottom: calc(16px + var(--safe-bottom));
   pointer-events: none;
   opacity: 0;
-  transition: opacity .6s, bottom .25s;
+  transition: opacity .6s;
   background:
     linear-gradient(var(--c) 0 0) left top / var(--arm) 2px,
     linear-gradient(var(--c) 0 0) left top / 2px var(--arm),
@@ -258,10 +245,13 @@ button:focus-visible {
 }
 
 @media (max-width: 699px) {
+  /* окно реплики здесь во всю ширину: уголки стоят ближе к краю, чтобы выглядывать из-под него */
   #rec {
+    --arm: 26px;
     top: calc(66px + var(--safe-top));
-    left: 10px;
-    right: 10px
+    left: 4px;
+    right: 4px;
+    bottom: calc(4px + var(--safe-bottom))
   }
 
   #rec span {
@@ -886,7 +876,7 @@ button:focus-visible {
 
 #item .card {
   margin: auto;
-  width: min(460px, 100%);
+  width: min(680px, 100%);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -897,9 +887,12 @@ button:focus-visible {
   border-image: var(--frame-panel) 26 fill / 20px;
 }
 
+/* предмет — квадрат 600×600: крупно, насколько позволяет экран, но не больше исходника и не мельче прежнего min(260px, 36vh).
+   400px по высоте оставлено под подпись, кнопку и рамку */
 #item img {
-  max-width: 100%;
-  height: min(260px, 36vh);
+  width: min(100%, max(min(260px, 36vh), calc(100vh - 400px)), 600px);
+  width: min(100%, max(min(260px, 36dvh), calc(100dvh - 400px)), 600px);
+  aspect-ratio: 1;
   object-fit: contain
 }
 
@@ -1122,9 +1115,11 @@ button:focus-visible {
     padding: 8px 0 0
   }
 
+  /* герб вдвое крупнее прежнего clamp(210px, 39vh, 420px), но так, чтобы кнопки остались на экране:
+     остальное меню занимает около 400px по высоте. Меньше прежнего размера не становится */
   #menu .title .crest {
     width: auto;
-    height: clamp(210px, 39vh, 420px);
+    height: max(clamp(210px, 39vh, 420px), min(clamp(420px, 78vh, 840px), calc(100vh - 400px)));
     max-width: 78%;
     margin-bottom: 0
   }
