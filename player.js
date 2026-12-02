@@ -189,7 +189,53 @@ new ResizeObserver(placeCalls).observe($('stage'));
 
 // квадрат звонка не должен вылезать за край экрана
 const leftOf = (name, x) => isCall(name)
-  ? `clamp(calc(var(--call-size, 260px) / 2), ${x}%, calc(100% - var(--call-size, 260px) / 2))` : x + '%';
+  ? `clamp(calc(var(--call-size, 260px) / 2), ${x}%, calc(100% - var(--call-size, 260px) / 2))`
+  : `calc(${x}% + var(--shift, 0px))`;   // --shift: сдвиг внутрь экрана для широких спрайтов (fitChars)
+
+// Видимая часть спрайта по ширине (доли 0..1 от ширины картинки, без прозрачных полей). Считается один раз на файл.
+const extents = new Map();
+function contentOf(img) {
+  const key = img.currentSrc || img.src;
+  if (!extents.has(key)) {
+    let res = [0, 1];
+    try {
+      const w = 160, h = Math.max(1, Math.round(w * img.naturalHeight / img.naturalWidth));
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      const cx = cv.getContext('2d', { willReadFrequently: true });
+      cx.drawImage(img, 0, 0, w, h);
+      const px = cx.getImageData(0, 0, w, h).data;
+      let l = w, r = -1;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (px[(y * w + x) * 4 + 3] > 20) { if (x < l) l = x; if (x > r) r = x; }
+      if (r >= l) res = [l / w, (r + 1) / w];
+    } catch {}
+    extents.set(key, res);
+  }
+  return extents.get(key);
+}
+
+// Широкий спрайт не должен уходить за край экрана: его видимая часть сдвигается внутрь.
+// Если спрайт шире самого экрана, он встаёт по центру. Остальные спрайты не затрагиваются.
+function fitChars() {
+  const stageW = $('stage').clientWidth;
+  for (const el of $('chars').children) {
+    const ch = scene?.chars[el.dataset.key];
+    if (el.classList.contains('call') || el.dataset.gone || !ch) continue;
+    const img = [...el.children].reverse().find(i => !i.classList.contains('leaving') && i.naturalWidth);
+    if (!img) continue;
+    const scale = Math.min(el.offsetHeight / img.naturalHeight, el.offsetWidth / img.naturalWidth);
+    const full = img.naturalWidth * scale, [l, r] = contentOf(img);
+    const left = ch.x / 100 * stageW - full / 2 + l * full, right = ch.x / 100 * stageW - full / 2 + r * full;
+    let shift = 0;
+    if (right - left >= stageW) shift = stageW / 2 - (left + right) / 2;
+    else if (left < 0) shift = -left;
+    else if (right > stageW) shift = stageW - right;
+    const first = el.style.getPropertyValue('--shift') === '';
+    if (first) el.style.transition = 'opacity .6s ease';   // при появлении фигура не должна «доезжать» до места
+    el.style.setProperty('--shift', Math.round(shift) + 'px');
+    if (first) { el.getBoundingClientRect(); el.style.transition = ''; }
+  }
+}
+new ResizeObserver(() => fitChars()).observe($('stage'));
 
 function syncChars() {
   const box = $('chars');
@@ -203,11 +249,12 @@ function syncChars() {
       reveal(el);
     }
     el.style.left = leftOf(name, ch.x);
+    fitChars();
     if (el.dataset.mood === ch.mood) continue;
     el.dataset.mood = ch.mood;
     const old = [...el.children];
     const img = image('', ch.mood);
-    img.onload = () => reveal(img);
+    img.onload = () => { reveal(img); fitChars(); };
     withFallback(img, imageUrls(isCall(name) ? 'zvonok' : 'char', `${name}_${ch.mood}`));
     el.append(img);
     // старая эмоция растворяется, пока проявляется новая
