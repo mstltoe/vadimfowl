@@ -189,14 +189,13 @@ function placeCalls() {
   const y = y0 + Math.max(0, Math.min(size / 2, top - 8 - y0 - size));
   stage.style.setProperty('--call-size', size + 'px');
   stage.style.setProperty('--call-top', y + 'px');
+  fitChars();
 }
 new ResizeObserver(placeCalls).observe($('box'));
 new ResizeObserver(placeCalls).observe($('stage'));
 
 // квадрат звонка не должен вылезать за край экрана
-const leftOf = (name, x) => isCall(name)
-  ? `clamp(calc(var(--call-size, 260px) / 2), ${x}%, calc(100% - var(--call-size, 260px) / 2))`
-  : `calc(${x}% + var(--shift, 0px))`;   // --shift: сдвиг внутрь экрана для широких спрайтов (fitChars)
+const leftOf = (name, x) => `calc(${x}% + var(--shift, 0px))`;   // --shift: сдвиг внутрь экрана (fitChars)
 
 // Видимая часть спрайта по ширине (доли 0..1 от ширины картинки, без прозрачных полей). Считается один раз на файл.
 const extents = new Map();
@@ -225,14 +224,17 @@ function fitChars() {
   const stageW = $('stage').clientWidth;
   for (const el of $('chars').children) {
     const ch = scene?.chars[el.dataset.key];
-    if (el.classList.contains('call') || el.dataset.gone || !ch) continue;
+    if (el.dataset.gone || !ch) continue;
     const img = [...el.children].reverse().find(i => !i.classList.contains('leaving') && i.naturalWidth);
     if (!img) continue;
     const scale = Math.min(el.offsetHeight / img.naturalHeight, el.offsetWidth / img.naturalWidth);
-    const full = img.naturalWidth * scale, [l, r] = contentOf(img);
+    const full = img.naturalWidth * scale;
+    const isSquare = el.classList.contains('call');
+    const [l, r] = isSquare && innerHeight <= innerWidth ? [0, 1] : contentOf(img);
     const left = ch.x / 100 * stageW - full / 2 + l * full, right = ch.x / 100 * stageW - full / 2 + r * full;
     // на вертикальном экране фигура может выступать за край на OVERHANG своей видимой ширины
-    const lim = innerHeight > innerWidth ? OVERHANG * (right - left) : 0;
+    const portrait = innerHeight > innerWidth;
+    const lim = portrait ? OVERHANG * (right - left) : 0;
     let shift = 0;
     if (right - left >= stageW + 2 * lim) shift = stageW / 2 - (left + right) / 2;
     else if (left < -lim) shift = -lim - left;
