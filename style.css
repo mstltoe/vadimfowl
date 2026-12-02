@@ -84,6 +84,7 @@
   --body: Dossier, Georgia, serif;
   /* отступ от системных кнопок Telegram */
   --safe-top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
+  --box-lift: 6%;               /* на сколько окно реплики поднято от нижнего края экрана */
   --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px));
   /* Времена, которые должны совпадать в стилях и в player.js (он читает их отсюда) */
   --t-veil-in: .5s;             /* экран темнеет при смене локации */
@@ -347,8 +348,8 @@ button:focus-visible {
 .char.call {
   width: var(--call-size, 260px);
   height: var(--call-size, 260px);
-  bottom: var(--call-bottom, 40%);
-  transition: opacity .6s ease, left .7s ease-in-out, bottom .25s, width .25s, height .25s;
+  top: max(var(--call-top, 12%), calc(64px + var(--safe-top)));
+  transition: opacity .6s ease, left .7s ease-in-out, top .25s, width .25s, height .25s;
 }
 
 /* ===== Окно реплики ===== */
@@ -459,7 +460,7 @@ button:focus-visible {
     right: 0;
     margin-inline: auto;
     width: min(920px, 90%);
-    bottom: max(12px, 6%)
+    bottom: max(12px, var(--box-lift))
   }
 }
 
@@ -467,7 +468,7 @@ button:focus-visible {
   #box {
     left: 10px;
     right: 10px;
-    bottom: calc(14px + env(safe-area-inset-bottom, 0px))
+    bottom: calc(max(12px, var(--box-lift)) + env(safe-area-inset-bottom, 0px))   /* тот же отступ, что на ПК и планшете */
   }
 }
 

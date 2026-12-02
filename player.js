@@ -26,6 +26,9 @@ const STAT_ICONS = {
 };
 // место по умолчанию: имена с этих начал слева (все Вадимы), остальные справа
 const LEFT_SIDE = ['primdominus', 'vadim'];
+const OVERHANG = 0.1;                   // на вертикальном экране спрайт может выступать за край на эту долю своей ширины
+const CALL_WIDTH = 0.85;                // звонок: наибольший размер квадрата, доля ширины экрана
+const CALL_TOP = 12;                    // звонок: верх квадрата, % высоты экрана (там же стоит макушка обычных спрайтов); сверху добавляется ещё половина его высоты, если есть место
 const homeOf = name => LEFT_SIDE.some(start => name.startsWith(start)) ? POS.left : POS.right;
 // в каких форматах искать картинки: по порядку, первый найденный побеждает
 const FORMATS = { bg: ['webp', 'jpg', 'png'], layer: ['webp', 'png'], char: ['webp', 'png'], zvonok: ['webp', 'png'], item: ['webp', 'png'] };
@@ -180,9 +183,12 @@ function syncImages(box, folder, names) {
 // звонки: квадратная картинка из assets/zvonok/, висит над окном реплики
 function placeCalls() {
   const stage = $('stage'), top = $('box').offsetTop;
-  const size = Math.max(80, Math.min(stage.clientWidth * .6, 440, top - 72));
+  // Верх квадрата: на уровне голов обычных спрайтов плюс половина его высоты, если под окном реплики хватает места.
+  const y0 = stage.clientHeight * CALL_TOP / 100;
+  const size = Math.max(80, Math.min(stage.clientWidth * CALL_WIDTH, 560, top - 8 - y0));
+  const y = y0 + Math.max(0, Math.min(size / 2, top - 8 - y0 - size));
   stage.style.setProperty('--call-size', size + 'px');
-  stage.style.setProperty('--call-bottom', stage.clientHeight - top + 8 + 'px');
+  stage.style.setProperty('--call-top', y + 'px');
 }
 new ResizeObserver(placeCalls).observe($('box'));
 new ResizeObserver(placeCalls).observe($('stage'));
@@ -214,7 +220,7 @@ function contentOf(img) {
 }
 
 // Широкий спрайт не должен уходить за край экрана: его видимая часть сдвигается внутрь.
-// Если спрайт шире самого экрана, он встаёт по центру. Остальные спрайты не затрагиваются.
+// Допуск на выступ — OVERHANG (только вертикальный экран). Если спрайт шире экрана с допуском, он встаёт по центру. Остальные спрайты не затрагиваются.
 function fitChars() {
   const stageW = $('stage').clientWidth;
   for (const el of $('chars').children) {
@@ -225,10 +231,12 @@ function fitChars() {
     const scale = Math.min(el.offsetHeight / img.naturalHeight, el.offsetWidth / img.naturalWidth);
     const full = img.naturalWidth * scale, [l, r] = contentOf(img);
     const left = ch.x / 100 * stageW - full / 2 + l * full, right = ch.x / 100 * stageW - full / 2 + r * full;
+    // на вертикальном экране фигура может выступать за край на OVERHANG своей видимой ширины
+    const lim = innerHeight > innerWidth ? OVERHANG * (right - left) : 0;
     let shift = 0;
-    if (right - left >= stageW) shift = stageW / 2 - (left + right) / 2;
-    else if (left < 0) shift = -left;
-    else if (right > stageW) shift = stageW - right;
+    if (right - left >= stageW + 2 * lim) shift = stageW / 2 - (left + right) / 2;
+    else if (left < -lim) shift = -lim - left;
+    else if (right > stageW + lim) shift = stageW + lim - right;
     const first = el.style.getPropertyValue('--shift') === '';
     if (first) el.style.transition = 'opacity .6s ease';   // при появлении фигура не должна «доезжать» до места
     el.style.setProperty('--shift', Math.round(shift) + 'px');
