@@ -278,7 +278,7 @@ button:focus-visible {
   object-fit: cover;
   object-position: var(--cam, 50%) 50%;
   opacity: 0;
-  transition: opacity .8s ease, object-position 1.2s ease-in-out;
+  transition: opacity .8s ease, object-position var(--cam-time, 1.5s) ease-in-out;
 }
 
 #bg img[data-gone] {

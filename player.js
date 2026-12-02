@@ -12,7 +12,8 @@ const DARK = 1.2;                       // сколько секунд держ�
 
 // где стоят персонажи
 const POS = { left: 25, center: 50, right: 75 };   // центр персонажа, % ширины экрана
-const CAM = { left: 0, center: 50, right: 100 };
+const CAM = { left: 0, center: 50, right: 100 };    // слова для # cam: точка фона (% его ширины), которую камера ставит в центр
+const CAM_TIME = 1.5;                               // секунд на движение камеры, если в теге время не указано
 // звонки: имя начинается с zvonok
 const isCall = name => name.startsWith('zvonok');
 // иконки статов: название в уведомлении → файл в ui/stats/ (webp или png, без расширения).
@@ -41,7 +42,7 @@ const T = {
 // игра
 let story, source, scene;
 let desktop = false;
-let blackout = 0, busy = false;    // затемнение между локациями
+let blackout = 0, busy = false, camSnap = false;    // затемнение между локациями
 let toasts = [];                   // уведомления текущей реплики
 
 // звук
@@ -69,10 +70,19 @@ const TAGS = {
   bg({ a, b }) {
     if (scene.bg === a) return;
     // новая локация: экран гаснет, персонажи прошлой сцены уходят. cut — смена без затемнения
-    scene.bg = a; scene.layers = []; scene.cam = 50; scene.chars = {};
+    scene.bg = a; scene.layers = []; scene.cam = 50; scene.camFrom = undefined; scene.camTime = 0; camSnap = true; scene.chars = {};
     if (b !== 'cut') blackout = Math.max(blackout, num(b, {}, DARK));
   },
-  cam: ({ a }) => { scene.cam = num(a, CAM, 50); },
+  // # cam: точка [секунды]            камера едет к точке фона (0..100 % его ширины, left/center/right тоже можно)
+  // # cam: от > до [секунды]           сначала ставится в «от», затем плавно едет к «до»
+  // Точка ставится в центр кадра, насколько позволяют края: пустоты за границей фона не бывает.
+  cam({ a, b, c, args }) {
+    const pan = b === '>', time = pan ? args[3] : b;
+    scene.camFrom = pan ? num(a, CAM, 50) : undefined;
+    scene.cam = num(pan ? c : a, CAM, 50);
+    scene.camTime = time !== undefined && Number.isFinite(+time) ? +time : CAM_TIME;
+    if (camSnap && !pan) scene.camTime = 0;   // сразу после смены фона камера не «доезжает», а стоит на месте
+  },
   layer({ a, b }) {
     scene.layers = scene.layers.filter(n => n !== a);
     if (b !== 'off') scene.layers.push(a);
@@ -205,10 +215,44 @@ function syncChars() {
 }
 
 
+// ========== Сцена: камера ==========
+
+// Фон масштабируется по высоте экрана и обрезается по бокам. Видимая доля ширины фона: v.
+// Чтобы точка f оказалась в центре, левый край кадра ставится в f − v/2 и зажимается в [0, 1 − v];
+// object-position принимает долю этого запаса.
+function camPos(f) {
+  const img = $('bg').querySelector('img:not([data-gone])');
+  const aspect = img?.naturalWidth ? img.naturalWidth / img.naturalHeight : 16 / 9;
+  const { width, height } = $('stage').getBoundingClientRect();
+  const v = Math.min(1, width / height / aspect);
+  if (v >= 1) return 50;
+  return Math.min(1, Math.max(0, (f / 100 - v / 2) / (1 - v))) * 100;
+}
+
+let camKey = '';
+function applyCam(instant) {
+  const stage = $('stage');
+  const set = (f, sec) => {
+    stage.style.setProperty('--cam-time', sec + 's');
+    stage.style.setProperty('--cam', camPos(f) + '%');
+  };
+  if (!scene) return;                                      // загрузочный экран: сцены ещё нет
+  if (instant) { set(scene.cam, 0); return; }              // размер окна изменился: без анимации
+  const from = scene.camFrom, time = scene.camTime ?? CAM_TIME;
+  scene.camFrom = undefined;                               // проезд проигрывается один раз
+  const key = [scene.bg, scene.cam, from, time].join();
+  if (key === camKey) return;
+  camKey = key;
+  if (from !== undefined) { set(from, 0); stage.getBoundingClientRect(); }
+  set(scene.cam, time);
+}
+new ResizeObserver(() => applyCam(true)).observe($('stage'));
+
+
 // ========== Сцена: окно реплики, предмет, уведомления, затемнение ==========
 
 function render() {
-  $('stage').style.setProperty('--cam', scene.cam + '%');
+  applyCam();
   syncImages($('bg'), 'bg', scene.bg ? [scene.bg] : []);
   syncImages($('layers'), 'layer', scene.layers);
   syncChars();
@@ -227,6 +271,7 @@ function render() {
     again.className = 'plain';
     $('choices').append(again);
   }
+  camSnap = false;
   placeCalls();
   showItem();
   playMusic();
