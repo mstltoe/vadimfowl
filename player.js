@@ -66,12 +66,14 @@ const num = (v, table, def) => v === undefined ? def : table[v] ?? (Number.isFin
 
 // Обработчики тегов. Каждый получает: a, b, c — первые три слова, args — все слова, rest — сырой текст после «:».
 const TAGS = {
-  // # bg: имя [секунды темноты | cut]
-  bg({ a, b }) {
-    if (scene.bg === a) return;
+  // # bg: имя [секунды темноты | cut] [cam=точка]
+  // cam=точка: камера сразу стоит в этой точке фона (0..100 или left/center/right), а не в центре
+  bg({ a, b, args }) {
+    const cam = args.find(w => w.startsWith('cam='))?.slice(4);
+    if (scene.bg === a) { if (cam) TAGS.cam({ a: cam, args: [cam] }); return; }   // тот же фон: камера просто едет
     // новая локация: экран гаснет, персонажи прошлой сцены уходят. cut — смена без затемнения
-    scene.bg = a; scene.layers = []; scene.cam = 50; scene.camFrom = undefined; scene.camTime = 0; camSnap = true; scene.chars = {};
-    if (b !== 'cut') blackout = Math.max(blackout, num(b, {}, DARK));
+    scene.bg = a; scene.layers = []; scene.cam = num(cam, CAM, 50); scene.camFrom = undefined; scene.camTime = 0; camSnap = true; scene.chars = {};
+    if (b !== 'cut') blackout = Math.max(blackout, num(b?.startsWith('cam=') ? undefined : b, {}, DARK));
   },
   // # cam: точка [секунды]            камера едет к точке фона (0..100 % его ширины, left/center/right тоже можно)
   // # cam: от > до [секунды]           сначала ставится в «от», затем плавно едет к «до»
