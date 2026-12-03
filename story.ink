@@ -818,6 +818,9 @@ TODO слева начало Вадим
 # char: sasharazrab udivlenie
 Саша: Нашу команду не смущает даже мой внешний вид, так что к пуговице тем более нет вопросов.
 
+# char: sasharazrab udivlenie
+Ты Машу видел? Она вообще ящерица.
+
 # char: sasharazrab nejtral
 Саша: Мы тут уже всё принимаем как данность.
 
@@ -1759,7 +1762,7 @@ TODO слева начало Вадим
 # char: mistervlad Zadumchivost
 Мистер Влад: Фаул, вы вообще не выходите из дома. Как бы я это сделал?
 
-# char: vadim_Bespokoystvo
+# char: vadim Bespokoystvo
 ...
 
 # char: vadim Skepsis
