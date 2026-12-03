@@ -1430,8 +1430,8 @@ TODO слева начало Вадим
 # char: vadim Nedovolstvo
 Вадим: Нет, мы должны быть последовательны. Сперва дождёмся ареста.
 
-# char: sasharazrab_zadumchivost
-Саша: Ареста камеры.
+# char: sasharazrab zadumchivost
+Саша: Ареста... камеры.
 
 # char: vadim blazhenstvo
 Вадим: Да.
